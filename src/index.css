@@ -1658,12 +1658,82 @@ body:has(.RegistroPage) #root {
   min-width: 310px;
   max-width: 90%;
   animation: scaleUpCard 0.25s ease-out;
+  transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1), padding 0.25s ease, max-width 0.25s ease, min-width 0.25s ease;
+}
+
+.panelRecorridoCamara.enRecorridoActivo {
+  top: 18px;
+}
+
+.panelRecorridoCamara.panelMinimizado {
+  padding: 8px 12px;
+  gap: 7px;
+  min-width: 270px;
+  max-width: 360px;
 }
 
 .infoRutaHeader {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
+}
+
+.infoRutaHeaderMin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.infoMiniRuta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tituloMinimizado {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pctMiniRuta {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 1px 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.btnToggleMinimizarRecorrido {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btnToggleMinimizarRecorrido:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.35);
 }
 
 .textosRuta {
@@ -2481,6 +2551,13 @@ body:has(.RegistroPage) #root {
   width: 92%;
   max-width: 940px;
   pointer-events: none;
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.barraNavegacionSuperiorMapa.enRecorridoOculto {
+  opacity: 0;
+  pointer-events: none !important;
+  transform: translate(-50%, -130%);
 }
 
 .barraNavegacionSuperiorMapa > * {
@@ -2919,6 +2996,23 @@ body:has(.RegistroPage) #root {
     z-index: 23;
   }
 
+  .panelRecorridoCamara.enRecorridoActivo {
+    top: 12px;
+  }
+
+  .panelRecorridoCamara.panelMinimizado {
+    padding: 6px 10px;
+    gap: 6px;
+    max-width: 340px;
+    width: calc(100% - 20px);
+  }
+
+  .panelRecorridoCamara.panelMinimizado .btnAccionRuta {
+    padding: 6px 8px;
+    font-size: 11px;
+    gap: 5px;
+  }
+
   .distanciaRuta {
     font-size: 12px;
   }
@@ -3082,6 +3176,16 @@ body:has(.RegistroPage) #root {
   .panelRecorridoCamara {
     top: 88px;
     padding: 6px 10px;
+  }
+
+  .panelRecorridoCamara.enRecorridoActivo {
+    top: 8px;
+  }
+
+  .panelRecorridoCamara.panelMinimizado {
+    padding: 4px 8px;
+    gap: 4px;
+    max-width: 320px;
   }
 
   .botonesControl3D {

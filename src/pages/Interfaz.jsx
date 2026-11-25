@@ -22,6 +22,8 @@ export default function Interfaz() {
   const [vistaActiva, setVistaActiva] = useState('mapa'); // 'mapa' o 'datos'
   // Menú lateral: cerrado por defecto para que el mapa tome 100% de ancho
   const [menuAbierto, setMenuAbierto] = useState(false);
+  // Estado de recorrido cinemático activo para despejar la vista en móviles
+  const [enRecorrido, setEnRecorrido] = useState(false);
 
   // Estados para los modales de usuario y configuración
   const [modalReporteAbierto, setModalReporteAbierto] = useState(false);
@@ -209,6 +211,7 @@ export default function Interfaz() {
             puntoInicio={puntoInicioActivo}
             onReorientar={handleLimpiarDestino}
             temporadaActiva={temporadaActiva}
+            onNavegandoChange={setEnRecorrido}
             accionesExtra={
               <>
                 {/* Botón de Configuración de Temporada Navideña */}
@@ -269,8 +272,8 @@ export default function Interfaz() {
             }
           />
 
-          {/* BARRA SUPERIOR DE NAVEGACIÓN: SELECTOR DE INICIO Y BUSCADOR */}
-          <div className="barraNavegacionSuperiorMapa">
+          {/* BARRA SUPERIOR DE NAVEGACIÓN: SELECTOR DE INICIO Y BUSCADOR (Oculta durante recorrido cinemático) */}
+          <div className={`barraNavegacionSuperiorMapa ${enRecorrido ? 'enRecorridoOculto' : ''}`}>
             <SelectorPuntoInicio
               puntoInicioActivo={puntoInicioActivo}
               onSeleccionarPuntoInicio={(punto) => setPuntoInicioActivo(punto)}
@@ -282,8 +285,8 @@ export default function Interfaz() {
             />
           </div>
 
-          {/* 2. BADGE INFORMATIVO DE DESTINO ACTIVO */}
-          {destinoActivo && (
+          {/* 2. BADGE INFORMATIVO DE DESTINO ACTIVO (Oculto durante recorrido cinemático para no estorbar la vista) */}
+          {destinoActivo && !enRecorrido && (
             <div className="badgeDestinoFlotante">
               <div className="infoDestinoContenido">
                 <MapPin size={17} color="#38bdf8" />

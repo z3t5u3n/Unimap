@@ -28,7 +28,9 @@ import {
   Zap,
   Sparkles,
   Navigation,
-  SlidersHorizontal
+  SlidersHorizontal,
+  ChevronUp,
+  ChevronDown
 } from 'lucide-react';
 import PanelConfiguracionMapa, {
   AJUSTES_PREDETERMINADOS,
@@ -97,6 +99,7 @@ export default function VisorCampus3D({
   puntoInicio,
   onReorientar,
   temporadaActiva,
+  onNavegandoChange,
   accionesExtra
 }) {
   const mountRef = useRef(null);
@@ -134,6 +137,30 @@ export default function VisorCampus3D({
   const [pausado, setPausado] = useState(false);
   const [progresoRecorrido, setProgresoRecorrido] = useState(0);
   const [haLlegado, setHaLlegado] = useState(false);
+  // Estado para colapsar el letrero de ruta en móviles a solo los botones
+  const [panelMinimizado, setPanelMinimizado] = useState(() => detectarDispositivoMovil());
+
+  // Notificar al componente padre cuando cambie el estado de navegación
+  useEffect(() => {
+    if (onNavegandoChange) {
+      onNavegandoChange(navegando);
+    }
+  }, [navegando, onNavegandoChange]);
+
+  // En móviles, colapsar automáticamente el letrero al iniciar el recorrido para despejar la vista
+  useEffect(() => {
+    if (navegando && detectarDispositivoMovil()) {
+      setPanelMinimizado(true);
+    }
+  }, [navegando]);
+
+  // Al llegar al destino, expandir para mostrar el aviso de éxito en 360°
+  useEffect(() => {
+    if (haLlegado) {
+      setPanelMinimizado(false);
+    }
+  }, [haLlegado]);
+
   const [mostrarRedGrafos, setMostrarRedGrafos] = useState(false);
   const [ajustesGraficos, setAjustesGraficos] = useState(obtenerAjustesIniciales);
   const [mostrarConfiguracion, setMostrarConfiguracion] = useState(false);
@@ -2828,24 +2855,64 @@ export default function VisorCampus3D({
 
       {/* PANEL DE CONTROL DE RECORRIDO (Aparece automáticamente al buscar o presionar un botón) */}
       {rutaCalculada && (
-        <div className="panelRecorridoCamara">
-          <div className="infoRutaHeader">
-            <Footprints size={18} color="#38bdf8" />
-            <div className="textosRuta">
-              <span className="distanciaRuta">
-                {navegando
-                  ? `Viajando hacia ${destinoActivo?.displayName || destinoActivo?.nombre}...`
-                  : haLlegado
-                  ? `Destino alcanzado: ${destinoActivo?.displayName || destinoActivo?.nombre}`
-                  : `Ruta de ${rutaCalculada.distanciaMetros}m (${rutaCalculada.puntos.length} POIs)`}
-              </span>
-              <span className="detallesRuta">
-                {navegando
-                  ? `${progresoRecorrido}% completado (${rutaCalculada.distanciaMetros}m totales)`
-                  : 'Red de caminos con verificación de muros Mesh_'}
-              </span>
+        <div
+          className={`panelRecorridoCamara ${navegando ? 'enRecorridoActivo' : ''} ${
+            panelMinimizado ? 'panelMinimizado' : ''
+          }`}
+        >
+          {/* Cabecera / Información de ruta: visible si no está minimizado */}
+          {!panelMinimizado ? (
+            <div className="infoRutaHeader">
+              <Footprints size={18} color="#38bdf8" />
+              <div className="textosRuta">
+                <span className="distanciaRuta">
+                  {navegando
+                    ? `Viajando hacia ${destinoActivo?.displayName || destinoActivo?.nombre}...`
+                    : haLlegado
+                    ? `Destino alcanzado: ${destinoActivo?.displayName || destinoActivo?.nombre}`
+                    : `Ruta de ${rutaCalculada.distanciaMetros}m (${rutaCalculada.puntos.length} POIs)`}
+                </span>
+                <span className="detallesRuta">
+                  {navegando
+                    ? `${progresoRecorrido}% completado (${rutaCalculada.distanciaMetros}m totales)`
+                    : 'Red de caminos con verificación de muros Mesh_'}
+                </span>
+              </div>
+              {navegando && (
+                <button
+                  type="button"
+                  className="btnToggleMinimizarRecorrido"
+                  onClick={() => setPanelMinimizado(true)}
+                  title="Minimizar letrero para despejar la vista"
+                  aria-label="Minimizar panel"
+                >
+                  <ChevronUp size={16} />
+                </button>
+              )}
             </div>
-          </div>
+          ) : (
+            /* Modo minimizado: en recorrido muestra una mini cápsula informativa con chevron para reabrir */
+            navegando && (
+              <div className="infoRutaHeaderMin">
+                <div className="infoMiniRuta">
+                  <Footprints size={14} color="#38bdf8" />
+                  <span className="tituloMinimizado">
+                    {destinoActivo?.displayName || destinoActivo?.nombre || 'Recorrido'}
+                  </span>
+                  <span className="pctMiniRuta">{progresoRecorrido}%</span>
+                </div>
+                <button
+                  type="button"
+                  className="btnToggleMinimizarRecorrido"
+                  onClick={() => setPanelMinimizado(false)}
+                  title="Mostrar detalles de ruta"
+                  aria-label="Expandir panel"
+                >
+                  <ChevronDown size={15} />
+                </button>
+              </div>
+            )
+          )}
 
           <div className="accionesRecorrido">
             {navegando && (
