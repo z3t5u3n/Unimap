@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Sun,
   Moon,
@@ -16,6 +16,8 @@ import {
   ShieldAlert,
   SlidersHorizontal
 } from 'lucide-react';
+import ManualUsuario from './ManualUsuario';
+import { PASOS_GUIA_CONFIGURACION } from '../data/pasosGuiaConfiguracion';
 
 export const AJUSTES_PREDETERMINADOS = {
   // Iluminación
@@ -164,9 +166,12 @@ export default function PanelConfiguracionMapa({
   onCambiarAjuste,
   onAplicarPreset,
   onRestablecer,
-  onCerrar
+  onCerrar,
+  forzarInicioGuia = 0
 }) {
   const [tabActiva, setTabActiva] = useState('iluminacion');
+  const [guiaActiva, setGuiaActiva] = useState(false);
+  const [pasoActualGuia, setPasoActualGuia] = useState(0);
 
   const tabs = [
     { id: 'iluminacion', label: 'Iluminación', icon: <Sun size={15} /> },
@@ -175,6 +180,45 @@ export default function PanelConfiguracionMapa({
     { id: 'efectos', label: 'Efectos PBR', icon: <Sparkles size={15} /> },
     { id: 'camara', label: 'Cámara y Guía', icon: <Compass size={15} /> }
   ];
+
+  const aplicarPasoGuia = (indice) => {
+    const paso = PASOS_GUIA_CONFIGURACION[indice];
+    if (paso && paso.tab) {
+      setTabActiva(paso.tab);
+    }
+  };
+
+  const handleSiguientePaso = () => {
+    if (pasoActualGuia < PASOS_GUIA_CONFIGURACION.length - 1) {
+      const sig = pasoActualGuia + 1;
+      setPasoActualGuia(sig);
+      aplicarPasoGuia(sig);
+    }
+  };
+
+  const handleAnteriorPaso = () => {
+    if (pasoActualGuia > 0) {
+      const ant = pasoActualGuia - 1;
+      setPasoActualGuia(ant);
+      aplicarPasoGuia(ant);
+    }
+  };
+
+  const handleIniciarGuia = () => {
+    setPasoActualGuia(0);
+    aplicarPasoGuia(0);
+    setGuiaActiva(true);
+  };
+
+  const handleCerrarGuia = () => {
+    setGuiaActiva(false);
+  };
+
+  useEffect(() => {
+    if (forzarInicioGuia) {
+      handleIniciarGuia();
+    }
+  }, [forzarInicioGuia]);
 
   const esPresetActivo = (presetId) => {
     if (presetId === 'rendimiento') {
@@ -192,14 +236,24 @@ export default function PanelConfiguracionMapa({
     return false;
   };
 
+  const focusActual = guiaActiva ? PASOS_GUIA_CONFIGURACION[pasoActualGuia]?.elementoFocus : null;
+
   return (
-    <div className="panelConfigOverlay" onClick={onCerrar}>
+    <>
       <div
-        className="panelConfigCard"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-label="Configuración Gráfica del Mapa 3D"
+        className="panelConfigOverlay"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            onCerrar();
+          }
+        }}
       >
+        <div
+          className={`panelConfigCard ${guiaActiva ? 'guiaModoActivo' : ''}`}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-label="Configuración Gráfica del Mapa 3D"
+        >
         {/* Cabecera */}
         <div className="panelConfigHeader">
           <div className="headerTituloGroup">
@@ -209,20 +263,31 @@ export default function PanelConfiguracionMapa({
               <p>Personaliza iluminación, sombras, cielo y rendimiento en vivo</p>
             </div>
           </div>
-          <button
-            type="button"
-            className="btnCerrarConfig"
-            onClick={onCerrar}
-            title="Cerrar panel de configuración"
-          >
-            <X size={18} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              className={`btnReabrirGuia ${guiaActiva ? 'activa' : ''}`}
+              onClick={handleIniciarGuia}
+              title="Consultar el Manual de Configuración con Camelia"
+            >
+              <Sparkles size={14} className={guiaActiva ? 'iconoChispasGirando' : ''} />
+              <span>Manual</span>
+            </button>
+            <button
+              type="button"
+              className="btnCerrarConfig"
+              onClick={onCerrar}
+              title="Cerrar panel de configuración"
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
         {/* Cuerpo con Scroll Interno Independiente */}
         <div className="panelConfigBody">
 
         {/* Sección de Presets Rápidos */}
-        <div className="seccionPresetsRapidos">
+        <div className={`seccionPresetsRapidos ${focusActual === 'presets' ? 'guiaElementoResaltadoMapa' : ''}`}>
           <span className="subtituloSeccion">Presets de Iluminación y Rendimiento</span>
           <div className="gridPresetsConfig">
             {Object.values(PRESETS_CONFIG).map((p) => {
@@ -249,7 +314,9 @@ export default function PanelConfiguracionMapa({
             <button
               key={tab.id}
               type="button"
-              className={`tabConfigBtn ${tabActiva === tab.id ? 'activa' : ''}`}
+              className={`tabConfigBtn ${tabActiva === tab.id ? 'activa' : ''} ${
+                focusActual === tab.id ? 'guiaElementoResaltadoMapa' : ''
+              }`}
               onClick={() => setTabActiva(tab.id)}
             >
               {tab.icon}
@@ -259,7 +326,7 @@ export default function PanelConfiguracionMapa({
         </div>
 
         {/* Contenido de la Pestaña Activa */}
-        <div className="tabContentConfig">
+        <div className={`tabContentConfig ${focusActual && focusActual !== 'presets' && focusActual !== 'footer' ? 'guiaElementoResaltadoMapa' : ''}`}>
           {/* 1. ILUMINACIÓN */}
           {tabActiva === 'iluminacion' && (
             <div className="grupoControles">
@@ -787,7 +854,7 @@ export default function PanelConfiguracionMapa({
         </div>
 
         {/* Pie de Panel con botón de restablecimiento */}
-        <div className="panelConfigFooter">
+        <div className={`panelConfigFooter ${focusActual === 'footer' ? 'guiaElementoResaltadoMapa' : ''}`}>
           <button
             type="button"
             className="btnRestablecerConfig"
@@ -807,5 +874,19 @@ export default function PanelConfiguracionMapa({
         </div>
       </div>
     </div>
+
+      {/* Guía Virtual de Camelia para la Configuración 3D */}
+      <ManualUsuario
+        pasos={PASOS_GUIA_CONFIGURACION}
+        pasoActual={pasoActualGuia}
+        onSiguiente={handleSiguientePaso}
+        onAnterior={handleAnteriorPaso}
+        onFinalizar={handleCerrarGuia}
+        onOmitir={handleCerrarGuia}
+        esObligatorio={false}
+        visible={guiaActiva}
+        textoBotonFinalizar="¡Entendido, Listo!"
+      />
+    </>
   );
 }

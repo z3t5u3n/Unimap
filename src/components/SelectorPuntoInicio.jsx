@@ -4,24 +4,39 @@ import { PUNTOS_INICIO } from '../data/puntosInicioCampus';
 
 export default function SelectorPuntoInicio({
   puntoInicioActivo = PUNTOS_INICIO[0],
-  onSeleccionarPuntoInicio
+  onSeleccionarPuntoInicio,
+  desplegadoDemo = false
 }) {
   const [desplegado, setDesplegado] = useState(false);
   const dropdownRef = useRef(null);
 
+  // Sincronizar apertura cuando se solicita desde la Guía Virtual de Camelia
+  useEffect(() => {
+    if (desplegadoDemo) {
+      setDesplegado(true);
+    } else {
+      setDesplegado(false);
+    }
+  }, [desplegadoDemo]);
+
   // Cerrar lista al hacer clic fuera del menú
   useEffect(() => {
     function handleClickOutside(event) {
+      // Si la demo de la guía está activa, no cerrar cuando se hace clic en botones de la guía
+      if (desplegadoDemo) return;
+
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setDesplegado(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [desplegadoDemo]);
 
   const handleSeleccionar = (punto) => {
-    setDesplegado(false);
+    if (!desplegadoDemo) {
+      setDesplegado(false);
+    }
     if (onSeleccionarPuntoInicio) {
       onSeleccionarPuntoInicio(punto);
     }

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
+import ManualUsuario from './ManualUsuario';
+import { CAMELIA_POSES } from '../data/imagenesCamelia';
 import {
   User,
   GraduationCap,
@@ -15,14 +17,136 @@ import {
   Clock,
   Send,
   Sparkles,
-  CheckCircle2
+  CheckCircle2,
+  Briefcase,
+  Building2
 } from 'lucide-react';
 
-export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) {
+export const PASOS_GUIA_DATOS = [
+  {
+    id: 'bienvenida',
+    titulo: '¡Hola! Te doy la bienvenida a tu Perfil',
+    texto: 'Soy Camelia, tu guía virtual en UniMap 3D. Te mostraré cómo gestionar tus datos personales, actualizar tus nombres, consultar estadísticas de tus visitas y activar tu rol de estudiante.',
+    imagen: CAMELIA_POSES.BIENVENIDA,
+    elementoFocus: 'card',
+  },
+  {
+    id: 'documento',
+    titulo: 'Tu Documento y Código de Usuario',
+    texto: 'Aquí puedes consultar tu Documento de Identidad y tu Código único de Usuario asignado en el sistema. Con estos identificadores accedes de forma segura a la plataforma.',
+    imagen: CAMELIA_POSES.DOCUMENTO,
+    elementoFocus: 'documento',
+  },
+  {
+    id: 'edicion',
+    titulo: 'Editar Nombres y Apellidos',
+    texto: 'Si necesitas corregir tu nombre o apellidos, puedes hacerlo fácilmente. Al ingresar aquí, estos campos te permiten escribir tus datos y presionar "Guardar Cambios" para actualizar tu información en tiempo real.',
+    imagen: CAMELIA_POSES.EDICION,
+    elementoFocus: 'edicion',
+  },
+  {
+    id: 'estadisticas',
+    titulo: 'Estadísticas de Uso en el Campus',
+    texto: 'Aquí podrás ver tus métricas en la universidad: número de sesiones iniciadas, recorridos 3D completados y el bloque o edificio que más frecuentas.',
+    imagen: CAMELIA_POSES.ESTADISTICAS,
+    elementoFocus: 'estadisticas',
+  },
+  {
+    id: 'estudiante',
+    titulo: 'Activar Rol de Estudiante ITFIP',
+    texto: 'En la pestaña "Activar como Estudiante" puedes vincular tu programa académico, semestre y correo institucional (@itfip.edu.co o @uniespinal.edu.co) para desbloquear acceso a aulas, laboratorios y salones en el mapa 3D.',
+    imagen: CAMELIA_POSES.ESTUDIANTE,
+    elementoFocus: 'estudiante',
+  },
+  {
+    id: 'finalizar',
+    titulo: '¡Todo Listo para Comenzar!',
+    texto: '¡Excelente! Ya conoces todas las funciones de tu apartado de datos. Puedes volver a consultar este manual cuando desees usando el botón "Manual" del menú lateral o el botón "Guía Virtual". ¡Ahora vamos a explorar el campus 3D!',
+    imagen: CAMELIA_POSES.FINALIZAR,
+    elementoFocus: 'finalizar',
+  }
+];
+
+export default function PanelDatos({
+  usuario,
+  onCerrar,
+  onUsuarioActualizado,
+  forzarInicioGuia
+}) {
   const [tabActiva, setTabActiva] = useState('perfil'); // 'perfil' | 'estudiante'
   const [perfil, setPerfil] = useState(usuario || {});
   const [stats, setStats] = useState(null);
   const [editando, setEditando] = useState(false);
+
+  // Control de la Guía Virtual de Camelia
+  const idUserKey = usuario?.id_usuario || usuario?.numero_documento || 'invitado';
+  const storageKey = `unimap_manual_datos_visto_${idUserKey}`;
+
+  const [guiaActiva, setGuiaActiva] = useState(false);
+  const [esObligatorio, setEsObligatorio] = useState(false);
+  const [pasoActual, setPasoActual] = useState(0);
+
+  const aplicarEfectoPaso = (indice) => {
+    if (indice === 2) {
+      setTabActiva('perfil');
+      setEditando(true);
+    } else if (indice === 4) {
+      setEditando(false);
+      setTabActiva('estudiante');
+    } else {
+      setTabActiva('perfil');
+      setEditando(false);
+    }
+  };
+
+  const handleSiguientePaso = () => {
+    if (pasoActual < PASOS_GUIA_DATOS.length - 1) {
+      const siguiente = pasoActual + 1;
+      setPasoActual(siguiente);
+      aplicarEfectoPaso(siguiente);
+    }
+  };
+
+  const handleAnteriorPaso = () => {
+    if (pasoActual > 0) {
+      const anterior = pasoActual - 1;
+      setPasoActual(anterior);
+      aplicarEfectoPaso(anterior);
+    }
+  };
+
+  const handleFinalizarGuia = () => {
+    localStorage.setItem(storageKey, 'true');
+    setGuiaActiva(false);
+    setEsObligatorio(false);
+    setEditando(false);
+    setTabActiva('perfil');
+  };
+
+  const handleReabrirGuia = () => {
+    setPasoActual(0);
+    setGuiaActiva(true);
+    setEsObligatorio(false);
+    setEditando(false);
+    setTabActiva('perfil');
+  };
+
+  // Auto-iniciar la guía de datos si es la primera vez que ingresa (onboarding obligatorio)
+  useEffect(() => {
+    const yaVisto = localStorage.getItem(storageKey);
+    if (!yaVisto) {
+      setPasoActual(0);
+      setGuiaActiva(true);
+      setEsObligatorio(true);
+    }
+  }, [storageKey]);
+
+  // Escuchar cuando el usuario presiona "Manual" en el menú principal lateral
+  useEffect(() => {
+    if (forzarInicioGuia) {
+      handleReabrirGuia();
+    }
+  }, [forzarInicioGuia]);
 
   // Formulario editar nombres
   const [nombres, setNombres] = useState(usuario?.nombres || '');
@@ -40,6 +164,13 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
   const [solicitandoRol, setSolicitandoRol] = useState(false);
   const [mensajeExitoRol, setMensajeExitoRol] = useState('');
   const [errorRol, setErrorRol] = useState('');
+
+  // Formulario solicitar rol administrativo
+  const [solicitudAdmin, setSolicitudAdmin] = useState(null);
+  const [correoAdmin, setCorreoAdmin] = useState('');
+  const [enviandoAdmin, setEnviandoAdmin] = useState(false);
+  const [mensajeAdmin, setMensajeAdmin] = useState('');
+  const [errorAdmin, setErrorAdmin] = useState('');
 
   // 1. Cargar perfil actualizado desde Laravel
   useEffect(() => {
@@ -74,6 +205,25 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
         }
       })
       .catch((err) => console.log('Aviso carreras:', err.message));
+
+    // Cargar estado de solicitud de rol administrativo
+    axios
+      .get(`${API_BASE_URL}/usuario/${usuario.id_usuario}/estado-solicitud-administrativo`)
+      .then((res) => {
+        if (res.data) {
+          setSolicitudAdmin(res.data.solicitud);
+          if (res.data.datos_administrativo) {
+            setPerfil((prev) => ({
+              ...prev,
+              cargo: res.data.datos_administrativo.cargo,
+              dependencia: res.data.datos_administrativo.dependencia,
+              telefono_extension: res.data.datos_administrativo.telefono_extension,
+              correo_institucional: res.data.datos_administrativo.correo_institucional || prev.correo_institucional,
+            }));
+          }
+        }
+      })
+      .catch((err) => console.log('Aviso estado admin:', err.message));
   }, [usuario?.id_usuario, onUsuarioActualizado]);
 
   // Sugerencia de correo institucional según formato ITFIP:
@@ -189,33 +339,93 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
     }
   };
 
+  const handleSolicitarRolAdministrativo = async (e) => {
+    e.preventDefault();
+    setMensajeAdmin('');
+    setErrorAdmin('');
+
+    const correoLimpio = correoAdmin.trim().toLowerCase();
+    if (correoLimpio && !/^[a-zA-Z0-9._%+-]+@(itfip|uniespinal)\.edu\.co$/i.test(correoLimpio)) {
+      setErrorAdmin('Si ingresas un correo institucional, debe pertenecer al dominio @itfip.edu.co o @uniespinal.edu.co');
+      return;
+    }
+
+    setEnviandoAdmin(true);
+    try {
+      const res = await axios.post(`${API_BASE_URL}/usuario/solicitar-cambio-administrativo`, {
+        id_usuario: perfil.id_usuario,
+        correo_institucional: correoLimpio || undefined,
+      });
+
+      if (res.data) {
+        setMensajeAdmin(res.data.mensaje || 'Solicitud enviada con éxito.');
+        if (res.data.solicitud) {
+          setSolicitudAdmin(res.data.solicitud);
+        }
+      }
+    } catch (err) {
+      console.error('Error al solicitar rol administrativo:', err);
+      setErrorAdmin(err.response?.data?.mensaje || 'No fue posible enviar la solicitud.');
+    } finally {
+      setEnviandoAdmin(false);
+    }
+  };
+
   const esEstudiante = perfil.nombre_tipo === 'Estudiante' || perfil.tipo_usuario === 2;
+  const esAdministrativo = perfil.nombre_tipo === 'Administrativo' || perfil.tipo_usuario === 3;
 
   return (
     <div
-      className="panelDatosOverlay"
+      className={`panelDatosOverlay ${guiaActiva ? 'guiaBackdropActivo' : ''}`}
       onClick={(e) => {
+        if (guiaActiva && esObligatorio) return;
         if (e.target === e.currentTarget) onCerrar();
       }}
     >
-      <div className="panelDatosCard" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '540px' }}>
+      <div
+        className={`panelDatosCard ${guiaActiva ? 'guiaModoActivo' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Cabecera del Panel */}
         <div className="panelDatosHeader">
           <div className="avatarGroup">
-            <div className={`avatarCircle ${esEstudiante ? 'estudiante' : ''}`}>
-              {esEstudiante ? <GraduationCap size={26} /> : <User size={26} />}
+            <div className={`avatarCircle ${esEstudiante ? 'estudiante' : (esAdministrativo ? 'administrativo' : '')}`}>
+              {esEstudiante ? <GraduationCap size={26} /> : (esAdministrativo ? <Briefcase size={26} /> : <User size={26} />)}
             </div>
             <div>
               <h3>{perfil.nombres} {perfil.apellidos}</h3>
-              <span className={`badgeRol ${esEstudiante ? 'estudiante' : 'general'}`}>
-                {esEstudiante ? (perfil.es_provisional_primer_semestre ? '🎓 Estudiante Provisional (1er Sem.)' : '🎓 Estudiante ITFIP') : '👤 Usuario General / Visitante'}
+              <span className={`badgeRol ${esEstudiante ? 'estudiante' : (esAdministrativo ? 'administrativo' : 'general')}`}>
+                {esEstudiante 
+                  ? (perfil.es_provisional_primer_semestre ? '🎓 Estudiante Provisional (1er Sem.)' : '🎓 Estudiante ITFIP') 
+                  : (esAdministrativo ? '💼 Administrativo ITFIP' : '👤 Usuario General / Visitante')}
               </span>
             </div>
           </div>
 
-          <button type="button" className="btnClosePanel" onClick={onCerrar} title="Volver al Mapa">
-            <X size={18} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              className={`btnReabrirGuia ${guiaActiva ? 'activa' : ''}`}
+              onClick={handleReabrirGuia}
+              title="Consultar la Guía Virtual de Camelia"
+            >
+              <Sparkles size={14} className={guiaActiva ? 'iconoChispasGirando' : ''} />
+              <span>Guía Virtual</span>
+            </button>
+
+            <button
+              type="button"
+              className={`btnClosePanel ${guiaActiva && esObligatorio ? 'disabled' : ''}`}
+              onClick={() => {
+                if (guiaActiva && esObligatorio) return;
+                onCerrar();
+              }}
+              title={guiaActiva && esObligatorio ? 'Completa el recorrido guiado para continuar' : 'Volver al Mapa'}
+              disabled={guiaActiva && esObligatorio}
+            >
+              {guiaActiva && esObligatorio ? <Sparkles size={16} /> : <X size={18} />}
+            </button>
+          </div>
         </div>
 
         {/* Pestañas de Navegación del Panel */}
@@ -231,13 +441,13 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
             onClick={() => setTabActiva('perfil')}
             style={{
               flex: 1,
-              padding: '10px 14px',
+              padding: '10px 10px',
               backgroundColor: 'transparent',
               color: tabActiva === 'perfil' ? '#38bdf8' : '#94a3b8',
               border: 'none',
               borderBottom: tabActiva === 'perfil' ? '2px solid #38bdf8' : '2px solid transparent',
               fontWeight: 600,
-              fontSize: '0.88rem',
+              fontSize: '0.82rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -252,15 +462,16 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
           <button
             type="button"
             onClick={() => setTabActiva('estudiante')}
+            className={guiaActiva && pasoActual === 4 ? 'guiaTabResaltada' : ''}
             style={{
               flex: 1,
-              padding: '10px 14px',
+              padding: '10px 10px',
               backgroundColor: 'transparent',
               color: tabActiva === 'estudiante' ? '#10b981' : '#94a3b8',
               border: 'none',
               borderBottom: tabActiva === 'estudiante' ? '2px solid #10b981' : '2px solid transparent',
               fontWeight: 600,
-              fontSize: '0.88rem',
+              fontSize: '0.82rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -269,13 +480,35 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
             }}
           >
             <GraduationCap size={16} />
-            <span>{esEstudiante ? 'Datos de Estudiante' : 'Activar como Estudiante'}</span>
+            <span>{esEstudiante ? 'Estudiante' : 'Como Estudiante'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTabActiva('administrativo')}
+            style={{
+              flex: 1,
+              padding: '10px 10px',
+              backgroundColor: 'transparent',
+              color: tabActiva === 'administrativo' ? '#f59e0b' : '#94a3b8',
+              border: 'none',
+              borderBottom: tabActiva === 'administrativo' ? '2px solid #f59e0b' : '2px solid transparent',
+              fontWeight: 600,
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px'
+            }}
+          >
+            <Briefcase size={15} />
+            <span>{esAdministrativo ? 'Administrativo' : 'Como Administrativo'}</span>
           </button>
         </div>
 
         {/* PESTAÑA 1: MI PERFIL */}
-        {tabActiva === 'perfil' && (
-          <div style={{ padding: '20px' }}>
+        <div style={{ padding: '20px', display: tabActiva === 'perfil' ? 'block' : 'none' }}>
             {mensaje && (
               <div className="alertSuccess" style={{ margin: '0 0 16px 0' }}>
                 <Check size={16} />
@@ -291,7 +524,7 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
             )}
 
             {editando ? (
-              <form onSubmit={handleGuardarCambios} className="formEdicionDatos">
+              <form onSubmit={handleGuardarCambios} className={`formEdicionDatos ${guiaActiva && pasoActual === 2 ? 'guiaFormEdicionActivo' : ''}`}>
                 <div className="inputGroup">
                   <label>Nombres</label>
                   <input
@@ -299,6 +532,7 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
                     value={nombres}
                     onChange={(e) => setNombres(e.target.value)}
                     disabled={guardando}
+                    className={guiaActiva && pasoActual === 2 ? 'guiaInputResaltado' : ''}
                     required
                   />
                 </div>
@@ -310,12 +544,17 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
                     value={apellidos}
                     onChange={(e) => setApellidos(e.target.value)}
                     disabled={guardando}
+                    className={guiaActiva && pasoActual === 2 ? 'guiaInputResaltado' : ''}
                     required
                   />
                 </div>
 
                 <div className="btnGroupEdicion">
-                  <button type="submit" className="btnGuardarDatos" disabled={guardando}>
+                  <button
+                    type="submit"
+                    className={`btnGuardarDatos ${guiaActiva && pasoActual === 2 ? 'guiaBotonResaltado' : ''}`}
+                    disabled={guardando}
+                  >
                     <Check size={16} />
                     <span>{guardando ? 'Guardando...' : 'Guardar Cambios'}</span>
                   </button>
@@ -331,7 +570,7 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
               </form>
             ) : (
               <div className="datosGridInfo">
-                <div className="seccionDatosItem">
+                <div className={`seccionDatosItem ${guiaActiva && pasoActual === 1 ? 'guiaElementoResaltado' : (guiaActiva && pasoActual !== 0 && pasoActual !== 1 ? 'guiaElementoAtenuado' : '')}`}>
                   <div className="itemRow">
                     <IdCard size={18} color="var(--primary-map)" />
                     <div>
@@ -351,7 +590,7 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
 
                 {/* Estadísticas personales */}
                 {stats && (
-                  <div className="seccionStatsUser">
+                  <div className={`seccionStatsUser ${guiaActiva && pasoActual === 3 ? 'guiaElementoResaltado' : (guiaActiva && pasoActual !== 0 && pasoActual !== 3 ? 'guiaElementoAtenuado' : '')}`}>
                     <div className="statMiniCard">
                       <span>Sesiones</span>
                       <b>{stats.total_sesiones || 1}</b>
@@ -369,18 +608,20 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
                   </div>
                 )}
 
-                <button type="button" className="btnEditarPerfil" onClick={() => setEditando(true)}>
+                <button
+                  type="button"
+                  className={`btnEditarPerfil ${guiaActiva && pasoActual === 2 ? 'guiaBotonResaltado' : (guiaActiva && pasoActual !== 0 && pasoActual !== 2 ? 'guiaElementoAtenuado' : '')}`}
+                  onClick={() => setEditando(true)}
+                >
                   <Edit2 size={15} />
                   <span>Editar Nombres y Apellidos</span>
                 </button>
               </div>
             )}
           </div>
-        )}
 
         {/* PESTAÑA 2: ACTIVACIÓN Y GESTIÓN DE ROL ESTUDIANTE */}
-        {tabActiva === 'estudiante' && (
-          <div style={{ padding: '20px' }}>
+        <div style={{ padding: '20px', display: tabActiva === 'estudiante' ? 'block' : 'none' }}>
             {esEstudiante ? (
               <div style={{
                 backgroundColor: '#1e293b',
@@ -480,7 +721,7 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
                   </div>
                 )}
 
-                <form onSubmit={handleSolicitarRolEstudiante}>
+                <form onSubmit={handleSolicitarRolEstudiante} className={guiaActiva && pasoActual === 4 ? 'guiaFormEstudianteResaltado' : ''}>
                   <div className="inputGroup" style={{ marginBottom: '14px' }}>
                     <label style={{ fontSize: '0.84rem', color: '#cbd5e1', marginBottom: '4px', display: 'block' }}>
                       Carrera o Programa Académico *
@@ -489,6 +730,7 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
                       value={carreraSeleccionada}
                       onChange={(e) => setCarreraSeleccionada(e.target.value)}
                       required
+                      className={guiaActiva && pasoActual === 4 ? 'guiaInputResaltado' : ''}
                       style={{
                         width: '100%',
                         padding: '10px 12px',
@@ -516,6 +758,7 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
                       value={semestreSeleccionado}
                       onChange={(e) => setSemestreSeleccionado(e.target.value)}
                       required
+                      className={guiaActiva && pasoActual === 4 ? 'guiaInputResaltado' : ''}
                       style={{
                         width: '100%',
                         padding: '10px 12px',
@@ -581,6 +824,7 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
                       value={correoInst}
                       onChange={(e) => setCorreoInst(e.target.value)}
                       required
+                      className={guiaActiva && pasoActual === 4 ? 'guiaInputResaltado' : ''}
                       style={{
                         width: '100%',
                         padding: '10px 12px',
@@ -617,6 +861,7 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
                   <button
                     type="submit"
                     disabled={solicitandoRol}
+                    className={`btnSolicitarRolSubmit ${guiaActiva && pasoActual === 4 ? 'guiaBotonResaltado' : ''}`}
                     style={{
                       width: '100%',
                       padding: '12px',
@@ -641,8 +886,232 @@ export default function PanelDatos({ usuario, onCerrar, onUsuarioActualizado }) 
               </div>
             )}
           </div>
-        )}
+
+          {/* PESTAÑA 3: ACTIVACIÓN Y GESTIÓN DE ROL ADMINISTRATIVO */}
+          <div style={{ padding: '20px', display: tabActiva === 'administrativo' ? 'block' : 'none' }}>
+            {esAdministrativo ? (
+              <div style={{
+                backgroundColor: '#1e293b',
+                border: '1px solid rgba(245, 158, 11, 0.3)',
+                borderRadius: '12px',
+                padding: '18px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#f59e0b', marginBottom: '14px' }}>
+                  <CheckCircle2 size={20} />
+                  <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Personal Administrativo ITFIP</h4>
+                </div>
+
+                <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 16px 0', lineHeight: '1.4' }}>
+                  Tu rol de funcionario administrativo se encuentra activo y autorizado por la institución.
+                </p>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px' }}>
+                  <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.6)', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                    <small style={{ color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Cargo Institucional</small>
+                    <div style={{ color: '#f8fafc', fontSize: '0.95rem', fontWeight: 600, marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Briefcase size={15} color="#f59e0b" />
+                      <span>{perfil.cargo || 'Funcionario Administrativo'}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.6)', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                    <small style={{ color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Dependencia / Oficina</small>
+                    <div style={{ color: '#f8fafc', fontSize: '0.95rem', fontWeight: 600, marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Building2 size={15} color="#38bdf8" />
+                      <span>{perfil.dependencia || 'Administración Central'}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.6)', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                      <small style={{ color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase' }}>Correo Institucional</small>
+                      <div style={{ color: '#38bdf8', fontSize: '0.85rem', fontWeight: 500, marginTop: '2px', wordBreak: 'break-all' }}>
+                        {perfil.correo_institucional || 'No asignado'}
+                      </div>
+                    </div>
+
+                    <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.6)', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                      <small style={{ color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase' }}>Extensión Telefónica</small>
+                      <div style={{ color: '#f8fafc', fontSize: '0.9rem', fontWeight: 600, marginTop: '2px' }}>
+                        {perfil.telefono_extension ? `Ext. ${perfil.telefono_extension}` : 'N/A'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div style={{ marginBottom: '16px' }}>
+                  <h4 style={{ margin: '0 0 6px 0', fontSize: '1rem', fontWeight: 700, color: '#f8fafc' }}>
+                    Activar Rol de Administrativo
+                  </h4>
+                  <p style={{ margin: 0, fontSize: '0.84rem', color: '#94a3b8', lineHeight: '1.4' }}>
+                    Si eres funcionario o personal administrativo del ITFIP, solicita aquí tu vinculación. El Administrador verificará tu cédula y nombres contra la nómina oficial para autorizar tu rol.
+                  </p>
+                </div>
+
+                {mensajeAdmin && (
+                  <div className="alertSuccess" style={{ margin: '0 0 16px 0' }}>
+                    <Check size={16} />
+                    <span>{mensajeAdmin}</span>
+                  </div>
+                )}
+
+                {errorAdmin && (
+                  <div className="alertError" style={{ margin: '0 0 16px 0' }}>
+                    <AlertCircle size={16} />
+                    <span>{errorAdmin}</span>
+                  </div>
+                )}
+
+                {solicitudAdmin?.estado === 'pendiente' ? (
+                  <div style={{
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    border: '1px solid rgba(245, 158, 11, 0.3)',
+                    borderRadius: '10px',
+                    padding: '16px',
+                    color: '#fef3c7'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#f59e0b', fontWeight: 700, marginBottom: '6px' }}>
+                      <Clock size={18} />
+                      <span>Solicitud en Proceso de Verificación</span>
+                    </div>
+                    <p style={{ margin: '0 0 10px 0', fontSize: '0.85rem', color: '#fde68a', lineHeight: '1.4' }}>
+                      Tu solicitud de cambio a rol <strong>Administrativo</strong> ya fue enviada. El administrador revisará tu número de documento ({perfil.numero_documento}) y nombre en la nómina oficial para autorizar tu cuenta.
+                    </p>
+                    <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                      Fecha de solicitud: {new Date(solicitudAdmin.fecha_solicitud).toLocaleString('es-CO')}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    {solicitudAdmin?.estado === 'rechazada' && (
+                      <div style={{
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        border: '1px solid rgba(239, 68, 68, 0.3)',
+                        borderRadius: '8px',
+                        padding: '12px',
+                        marginBottom: '16px',
+                        color: '#fca5a5',
+                        fontSize: '0.85rem'
+                      }}>
+                        <strong>⚠️ Solicitud rechazada anteriormente:</strong> {solicitudAdmin.motivo_rechazo || 'No se encontró en la nómina oficial.'} Puedes verificar tus datos y reenviar la solicitud.
+                      </div>
+                    )}
+
+                    <form onSubmit={handleSolicitarRolAdministrativo}>
+                      <div className="inputGroup" style={{ marginBottom: '14px' }}>
+                        <label style={{ fontSize: '0.84rem', color: '#cbd5e1', marginBottom: '4px', display: 'block' }}>
+                          Documento de Identidad (Registrado)
+                        </label>
+                        <input
+                          type="text"
+                          value={perfil.numero_documento || ''}
+                          disabled
+                          style={{
+                            width: '100%',
+                            padding: '10px 12px',
+                            backgroundColor: 'rgba(15, 23, 42, 0.7)',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            borderRadius: '8px',
+                            color: '#94a3b8',
+                            fontSize: '0.88rem'
+                          }}
+                        />
+                      </div>
+
+                      <div className="inputGroup" style={{ marginBottom: '14px' }}>
+                        <label style={{ fontSize: '0.84rem', color: '#cbd5e1', marginBottom: '4px', display: 'block' }}>
+                          Funcionario Solicitante
+                        </label>
+                        <input
+                          type="text"
+                          value={`${perfil.nombres || ''} ${perfil.apellidos || ''}`.trim()}
+                          disabled
+                          style={{
+                            width: '100%',
+                            padding: '10px 12px',
+                            backgroundColor: 'rgba(15, 23, 42, 0.7)',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            borderRadius: '8px',
+                            color: '#94a3b8',
+                            fontSize: '0.88rem'
+                          }}
+                        />
+                      </div>
+
+                      <div className="inputGroup" style={{ marginBottom: '18px' }}>
+                        <label style={{ fontSize: '0.84rem', color: '#cbd5e1', marginBottom: '4px', display: 'block' }}>
+                          Correo Institucional (Opcional)
+                        </label>
+                        <input
+                          type="email"
+                          placeholder="ejemplo@itfip.edu.co"
+                          value={correoAdmin}
+                          onChange={(e) => setCorreoAdmin(e.target.value)}
+                          style={{
+                            width: '100%',
+                            padding: '10px 12px',
+                            backgroundColor: '#1e293b',
+                            border: '1px solid rgba(255, 255, 255, 0.15)',
+                            borderRadius: '8px',
+                            color: '#f8fafc',
+                            fontSize: '0.88rem'
+                          }}
+                        />
+                        <span style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px', display: 'block' }}>
+                          Si dejas este campo vacío, se usará el correo asociado a tu cuenta general.
+                        </span>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={enviandoAdmin}
+                        style={{
+                          width: '100%',
+                          padding: '12px',
+                          backgroundColor: '#f59e0b',
+                          color: '#0f172a',
+                          border: 'none',
+                          borderRadius: '8px',
+                          fontWeight: 700,
+                          fontSize: '0.92rem',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                          boxShadow: '0 4px 12px rgba(245, 158, 11, 0.3)'
+                        }}
+                      >
+                        <Briefcase size={16} />
+                        <span>{enviandoAdmin ? 'Enviando Solicitud...' : 'Enviar Solicitud de Cambio de Rol'}</span>
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Componente Modular de Guía Virtual (Camelia) FUERA de panelDatosCard */}
+        <ManualUsuario
+          pasos={PASOS_GUIA_DATOS}
+          pasoActual={pasoActual}
+          onSiguiente={handleSiguientePaso}
+          onAnterior={handleAnteriorPaso}
+          onFinalizar={handleFinalizarGuia}
+          onOmitir={() => {
+            if (!esObligatorio) {
+              setGuiaActiva(false);
+              setEditando(false);
+              setTabActiva('perfil');
+            }
+          }}
+          esObligatorio={esObligatorio}
+          visible={guiaActiva}
+        />
       </div>
-    </div>
   );
 }

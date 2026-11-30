@@ -5,7 +5,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 export default function MenuEdificiosInferior({
   edificios = EDIFICIOS_PRINCIPALES,
   edificioActivoId,
-  onSeleccionarEdificio
+  onSeleccionarEdificio,
+  className = ''
 }) {
   const scrollContainerRef = useRef(null);
 
@@ -16,7 +17,7 @@ export default function MenuEdificiosInferior({
   };
 
   return (
-    <div className="barraEdificiosInferior">
+    <div className={`barraEdificiosInferior ${className}`}>
       {/* Botón flecha izquierda para desplazamiento horizontal */}
       <button
         type="button"

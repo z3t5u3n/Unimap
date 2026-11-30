@@ -37,13 +37,29 @@ function getIconoPorCategoria(categoria) {
   }
 }
 
-export default function BuscadorLugares({ onSeleccionarLugar, lugarActivo, onLimpiar }) {
+export default function BuscadorLugares({
+  onSeleccionarLugar,
+  lugarActivo,
+  onLimpiar,
+  terminoDemo = null
+}) {
   const [termino, setTermino] = useState('');
   const [desplegado, setDesplegado] = useState(false);
   const [indiceSeleccionado, setIndiceSeleccionado] = useState(-1);
   const [catalogVersion, setCatalogVersion] = useState(0);
   const wrapperRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Sincronizar término de demostración inyectado desde la Guía Virtual
+  useEffect(() => {
+    if (typeof terminoDemo === 'string') {
+      setTermino(terminoDemo);
+      setDesplegado(terminoDemo.length > 0);
+    } else if (terminoDemo === null && termino.startsWith('-') || terminoDemo === null && termino === 'p1') {
+      setTermino('');
+      setDesplegado(false);
+    }
+  }, [terminoDemo]);
 
   // Escuchar cuando el modelo 3D termine de escanear y catalogar los Empties
   useEffect(() => {

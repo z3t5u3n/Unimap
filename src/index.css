@@ -3,13 +3,14 @@
    Fiel al diseño visual del proyecto anterior (Poppins, Dark/Light mode)
    ============================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
 
-:root, [data-theme="dark"] {
+:root,
+[data-theme="dark"] {
   /* Marca UniMap */
   --primary-uni: #ff3366;
   --primary-map: #2563eb;
-  
+
   /* Fondos y Superficies (Dark Mode) */
   --bg-body: #0b1120;
   --bg-gradient: #0b1120;
@@ -91,7 +92,8 @@
   padding: 0;
 }
 
-html, body {
+html,
+body {
   height: 100%;
   height: 100dvh;
   margin: 0;
@@ -102,14 +104,23 @@ html, body {
 }
 
 body {
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    "Poppins",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   background-color: var(--bg-body);
   color: var(--text-primary);
   width: 100%;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
-#root, .App {
+#root,
+.App {
   height: 100%;
   height: 100dvh;
   width: 100%;
@@ -147,8 +158,6 @@ body:has(.RegistroPage) #root {
   overflow: visible !important;
 }
 
-
-
 /* ==============================================================
    HEADER COMPONENT (IDÉNTICO AL PROYECTO PASADO)
    ============================================================== */
@@ -167,7 +176,9 @@ body:has(.RegistroPage) #root {
   position: relative;
   z-index: 50;
   user-select: none;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .headerLeft {
@@ -341,7 +352,9 @@ body:has(.RegistroPage) #root {
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
 .LoginContainer,
@@ -1055,7 +1068,6 @@ body:has(.RegistroPage) #root {
   opacity: 0.6;
 }
 
-
 /* ==============================================================
    PANEL DE DATOS DEL USUARIO (SUPERPUESTO EN EL MAPA CON DIFUMINADO)
    ============================================================== */
@@ -1074,8 +1086,12 @@ body:has(.RegistroPage) #root {
 }
 
 @keyframes fadeInPanel {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .panelDatosCard {
@@ -1087,7 +1103,9 @@ body:has(.RegistroPage) #root {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 20px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
   padding: 24px;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -1126,6 +1144,12 @@ body:has(.RegistroPage) #root {
   border-color: rgba(16, 185, 129, 0.3);
 }
 
+.avatarCircle.administrativo {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
 .avatarGroup h3 {
   font-size: 16px;
   font-weight: 700;
@@ -1143,6 +1167,11 @@ body:has(.RegistroPage) #root {
 .badgeRol.estudiante {
   background: rgba(16, 185, 129, 0.15);
   color: #34d399;
+}
+
+.badgeRol.administrativo {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
 }
 
 .badgeRol.general {
@@ -1293,6 +1322,606 @@ body:has(.RegistroPage) #root {
 }
 
 /* ==============================================================
+   MANUAL DE USUARIO INTERACTIVO Y GUÍA VIRTUAL (CAMELIA)
+   ============================================================== */
+.panelDatosOverlay.guiaBackdropActivo {
+  background: rgba(5, 10, 24, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 20px 24px;
+  padding-left: max(40px, calc(50vw - 640px));
+  transition: all 0.35s ease;
+}
+
+.panelDatosCard.guiaModoActivo,
+.panelConfigCard.guiaModoActivo {
+  width: 520px;
+  max-width: calc(50vw - 40px);
+  max-height: 85vh;
+  max-height: 85dvh;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(56, 189, 248, 0.28);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btnReabrirGuia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.btnReabrirGuia:hover,
+.btnReabrirGuia.activa {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: #38bdf8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+  color: #ffffff;
+}
+
+.iconoChispasBtn {
+  color: #38bdf8;
+}
+
+.iconoChispasGirando {
+  color: #38bdf8;
+  animation: spin 5s linear infinite;
+}
+
+.btnClosePanel.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Efectos de Resplandor Neón Azul (Glow) sobre Elementos Guiados */
+.guiaElementoResaltado {
+  position: relative;
+  z-index: 25;
+  border-color: #38bdf8 !important;
+  box-shadow:
+    0 0 0 3px rgba(56, 189, 248, 0.85),
+    0 0 28px rgba(56, 189, 248, 0.6) !important;
+  animation: pulsoResplandorAzul 2s infinite ease-in-out;
+  transition: all 0.35s ease;
+}
+
+.guiaInputResaltado {
+  border-color: #38bdf8 !important;
+  box-shadow:
+    0 0 0 3px rgba(56, 189, 248, 0.7),
+    0 0 20px rgba(56, 189, 248, 0.5) !important;
+  background-color: rgba(56, 189, 248, 0.12) !important;
+  animation: pulsoInputAzul 1.8s infinite ease-in-out;
+  transition: all 0.3s ease;
+}
+
+.guiaBotonResaltado {
+  box-shadow:
+    0 0 0 3px #38bdf8,
+    0 0 24px rgba(56, 189, 248, 0.85) !important;
+  transform: scale(1.02);
+  animation: pulsoBotonAzul 1.8s infinite ease-in-out;
+  transition: all 0.3s ease;
+}
+
+.guiaTabResaltada {
+  box-shadow:
+    0 0 0 2px #38bdf8,
+    0 0 18px rgba(56, 189, 248, 0.55) !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-radius: 8px 8px 0 0;
+}
+
+.guiaFormEdicionActivo {
+  border-radius: 12px;
+  padding: 10px;
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.guiaFormEstudianteResaltado {
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.guiaElementoAtenuado {
+  opacity: 0.32;
+  filter: blur(0.5px);
+  transition:
+    opacity 0.35s ease,
+    filter 0.35s ease;
+  pointer-events: none;
+}
+
+/* Resaltado interactivo de elementos del mapa para la Guía Virtual */
+.guiaElementoResaltadoMapa {
+  z-index: 1000 !important;
+  border-color: #38bdf8 !important;
+  box-shadow:
+    0 0 0 3px rgba(56, 189, 248, 0.65),
+    0 0 32px rgba(56, 189, 248, 0.5) !important;
+  animation: pulsoResaltadoMapa 1.8s infinite ease-in-out !important;
+  pointer-events: auto !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+@keyframes pulsoResaltadoMapa {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(56, 189, 248, 0.5),
+      0 0 20px rgba(56, 189, 248, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(56, 189, 248, 0.85),
+      0 0 38px rgba(56, 189, 248, 0.7);
+  }
+}
+
+/* Demostración de controles de recorrido durante el Paso 3 */
+.hudRecorridoDemoGuia {
+  position: fixed !important;
+  top: 90px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 1050 !important;
+  pointer-events: none !important;
+  animation: slideDownDemoHUD 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+@keyframes slideDownDemoHUD {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -24px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* Botón flotante para reabrir la Guía del Mapa en la barra de controles 3D */
+.btn3DControl.btnManualTop {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.btn3DControl.btnManualTop:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+}
+
+@keyframes pulsoResplandorAzul {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px #38bdf8,
+      0 0 20px rgba(56, 189, 248, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px #7dd3fc,
+      0 0 34px rgba(56, 189, 248, 0.85);
+  }
+}
+
+@keyframes pulsoInputAzul {
+  0%,
+  100% {
+    border-color: #38bdf8;
+    box-shadow:
+      0 0 0 2.5px rgba(56, 189, 248, 0.6),
+      0 0 15px rgba(56, 189, 248, 0.4);
+  }
+  50% {
+    border-color: #7dd3fc;
+    box-shadow:
+      0 0 0 4px rgba(56, 189, 248, 0.85),
+      0 0 24px rgba(56, 189, 248, 0.7);
+  }
+}
+
+@keyframes pulsoBotonAzul {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px #38bdf8,
+      0 0 20px rgba(56, 189, 248, 0.7);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px #7dd3fc,
+      0 0 30px rgba(56, 189, 248, 0.95);
+  }
+}
+
+@keyframes flotarCamelia {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulsoPuntoOnline {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.7;
+  }
+}
+
+/* Tarjeta flotante de diálogo y personaje Camelia - Estilo Novela Visual */
+.guiaVirtualWrapper {
+  position: fixed;
+  bottom: 16px;
+  right: max(24px, calc(50vw - 640px));
+  z-index: 2000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+  animation: slideUpGuia 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUpGuia {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.guiaVirtualCard {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: auto;
+  width: 650px;
+  height: 690px;
+  max-height: 88vh;
+}
+
+/* Personaje Camelia: Grande, detrás del diálogo con cabeza, orejas, rostro y pecho visibles */
+.avatarCameliaContenedor {
+  position: absolute;
+  right: 30px;
+  bottom: 10px;
+  width: 418px;
+  height: 682px;
+  max-height: 86vh;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: flotarCamelia 3.5s ease-in-out infinite;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1; /* Detrás del diálogo */
+}
+
+.avatarCameliaImg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.8));
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  transition:
+    opacity 0.22s ease-out,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+
+.avatarCameliaImg.avatarActivo {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  z-index: 2;
+}
+
+.avatarCameliaImg.avatarInactivo {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  z-index: 1;
+}
+
+.badgeCameliaOnline {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #4ade80;
+  font-size: 10px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  z-index: 12;
+}
+
+.puntoVerdeOnline {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  animation: pulsoPuntoOnline 1.6s infinite ease-in-out;
+}
+
+/* Cuadro de diálogo superpuesto POR ENCIMA de Camelia en z-index (estilo referencia VN) */
+.globoDialogoCamelia {
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  border-radius: 20px;
+  padding: 18px 22px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.85),
+    0 0 30px rgba(56, 189, 248, 0.25);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  position: relative;
+  z-index: 10; /* POR ENCIMA de Camelia */
+  margin-right: 40px; /* Permite ver la silueta y rostro de Camelia a la derecha */
+  margin-bottom: 20px;
+}
+
+.cabeceraGloboCamelia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.identidadGuia {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.iconoChispasGuia {
+  color: #38bdf8;
+  animation: spin 6s linear infinite;
+}
+
+.nombreGuia {
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+  letter-spacing: 0.03em;
+}
+
+.indicadorPillPaso {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.btnCerrarGuia {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btnCerrarGuia:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.barraProgresoGuiaTrack {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.barraProgresoGuiaFill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  transition: width 0.35s ease;
+}
+
+.cuerpoGloboCamelia {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tituloPasoGuia {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.textoPasoGuia {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+.accionesGuiaBotones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btnGuiaNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  font-family: inherit;
+}
+
+.btnGuiaAnterior {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.btnGuiaAnterior:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.btnGuiaSiguiente {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+}
+
+.btnGuiaSiguiente:hover {
+  background: #0369a1;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.55);
+  transform: translateY(-1px);
+}
+
+.btnGuiaFinalizar {
+  background: #10b981;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+}
+
+.btnGuiaFinalizar:hover {
+  background: #059669;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.55);
+  transform: translateY(-1px);
+}
+
+/* Botones interactivos de demostración rápida dentro del diálogo de Camelia */
+.grupoBotonesDemoGuia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 3px;
+  margin-bottom: 2px;
+}
+
+.btnAccionDemoGuia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: inherit;
+}
+
+.btnAccionDemoGuia:hover {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #38bdf8;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+}
+
+.btnAccionDemoGuia.btnDemoLlegarYa {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.btnAccionDemoGuia.btnDemoLlegarYa:hover {
+  background: rgba(245, 158, 11, 0.3);
+  border-color: #fbbf24;
+  color: #ffffff;
+}
+
+.btnAccionDemoGuia.btnDemoDetener {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.btnAccionDemoGuia.btnDemoDetener:hover {
+  background: rgba(239, 68, 68, 0.3);
+  border-color: #f87171;
+  color: #ffffff;
+}
+
+.btnAccionDemoGuia.btnDemoActivo {
+  background: rgba(56, 189, 248, 0.32) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5) !important;
+}
+
+/* ==============================================================
    BUSCADOR SUPERIOR FLOTANTE DE LUGARES RECORRIBLES
    ============================================================== */
 .buscadorMapaCentrado {
@@ -1341,7 +1970,9 @@ body:has(.RegistroPage) #root {
 
 .inputSearchMapa:focus {
   border-color: var(--accent-blue);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), var(--shadow-lg);
+  box-shadow:
+    0 0 0 3px rgba(56, 189, 248, 0.25),
+    var(--shadow-lg);
 }
 
 .btnClearSearch {
@@ -1476,7 +2107,9 @@ body:has(.RegistroPage) #root {
   gap: 14px;
   background: var(--bg-card);
   border: 1px solid var(--accent-blue);
-  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25), var(--shadow-md);
+  box-shadow:
+    0 4px 20px rgba(56, 189, 248, 0.25),
+    var(--shadow-md);
   padding: 8px 16px;
   border-radius: 24px;
   backdrop-filter: blur(12px);
@@ -1536,7 +2169,12 @@ body:has(.RegistroPage) #root {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(to top, rgba(11, 17, 32, 0.92) 0%, rgba(11, 17, 32, 0.6) 65%, transparent 100%);
+  background: linear-gradient(
+    to top,
+    rgba(11, 17, 32, 0.92) 0%,
+    rgba(11, 17, 32, 0.6) 65%,
+    transparent 100%
+  );
   padding: 20px 16px 14px 16px;
   box-sizing: border-box;
   z-index: 22;
@@ -1593,7 +2231,7 @@ body:has(.RegistroPage) #root {
 }
 
 .btnEdificioHorizontal.activo .iconoEdificio {
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
 }
 
 .iconoEdificio {
@@ -1636,7 +2274,6 @@ body:has(.RegistroPage) #root {
   margin-left: 6px;
 }
 
-
 /* ==============================================================
    PANEL FLOTANTE DE CONTROL DE RECORRIDO CINEMÁTICO 3D
    ============================================================== */
@@ -1658,7 +2295,11 @@ body:has(.RegistroPage) #root {
   min-width: 310px;
   max-width: 90%;
   animation: scaleUpCard 0.25s ease-out;
-  transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1), padding 0.25s ease, max-width 0.25s ease, min-width 0.25s ease;
+  transition:
+    top 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    padding 0.25s ease,
+    max-width 0.25s ease,
+    min-width 0.25s ease;
 }
 
 .panelRecorridoCamara.enRecorridoActivo {
@@ -1887,15 +2528,21 @@ body:has(.RegistroPage) #root {
 }
 
 @keyframes fadeInConfig {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .panelConfigCard {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 20px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
   width: 100%;
   max-width: 580px;
   max-height: calc(100vh - 70px);
@@ -2551,7 +3198,9 @@ body:has(.RegistroPage) #root {
   width: 92%;
   max-width: 940px;
   pointer-events: none;
-  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .barraNavegacionSuperiorMapa.enRecorridoOculto {
@@ -2605,20 +3254,28 @@ body:has(.RegistroPage) #root {
 .btnTriggerPuntoInicio:hover {
   background: var(--bg-card-hover);
   border-color: var(--accent-blue);
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2), var(--shadow-lg);
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.2),
+    var(--shadow-lg);
 }
 
 .btnTriggerPuntoInicio.activo {
   border-color: var(--accent-blue);
   background: var(--bg-card-hover);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), var(--shadow-lg);
+  box-shadow:
+    0 0 0 3px rgba(56, 189, 248, 0.25),
+    var(--shadow-lg);
 }
 
 .iconoInicioWrapper {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(37, 99, 235, 0.25));
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.2),
+    rgba(37, 99, 235, 0.25)
+  );
   border: 1px solid rgba(56, 189, 248, 0.35);
   display: flex;
   align-items: center;
@@ -2681,7 +3338,9 @@ body:has(.RegistroPage) #root {
   max-width: 90vw;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), var(--shadow-lg);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.45),
+    var(--shadow-lg);
   border-radius: 20px;
   backdrop-filter: blur(18px);
   z-index: 50;
@@ -3095,14 +3754,160 @@ body:has(.RegistroPage) #root {
     z-index: 120;
   }
 
+  .panelDatosOverlay.guiaBackdropActivo {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 8px 10px 0 10px;
+    overflow: hidden;
+  }
+
   .panelDatosCard {
     width: 100%;
-    max-width: 420px;
+    max-width: calc(100vw - 20px);
     max-height: calc(100vh - 30px);
     max-height: calc(100dvh - 30px);
     overflow-y: auto;
     padding: 18px 16px;
     border-radius: 18px;
+  }
+
+  .panelDatosCard.guiaModoActivo,
+  .panelConfigCard.guiaModoActivo {
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100dvh - 360px);
+    max-height: calc(100vh - 360px);
+    overflow-y: auto;
+    margin: 0;
+    margin-bottom: auto;
+    padding: 14px 12px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Guía virtual de Camelia en móvil - Estilo Novela Visual */
+  .guiaVirtualWrapper {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100vw;
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    pointer-events: none;
+    transform: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .guiaVirtualCard {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 10px 8px 10px;
+    box-sizing: border-box;
+    pointer-events: auto;
+  }
+
+  .avatarCameliaContenedor {
+    position: absolute;
+    right: 14px;
+    bottom: calc(100% - 120px);
+    width: 220px;
+    height: 315px;
+    z-index: 1; /* Detrás del diálogo */
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    animation: flotarCamelia 3.5s ease-in-out infinite;
+    pointer-events: none;
+    margin-bottom: 0;
+  }
+
+  .globoDialogoCamelia {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    margin-right: 0;
+    margin-bottom: 0;
+    padding: 12px 14px;
+    gap: 7px;
+    border-radius: 16px;
+    z-index: 10; /* Superpuesto POR ENCIMA de Camelia */
+    box-sizing: border-box;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    box-shadow:
+      0 12px 36px rgba(0, 0, 0, 0.8),
+      0 0 20px rgba(56, 189, 248, 0.2);
+  }
+
+  .badgeCameliaOnline {
+    top: 0px;
+    font-size: 8px;
+    padding: 2px 6px;
+  }
+
+  .tituloPasoGuia {
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .textoPasoGuia {
+    font-size: 11.5px;
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  .accionesGuiaBotones {
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .btnGuiaNav {
+    padding: 5px 12px;
+    font-size: 11px;
+    border-radius: 9px;
+  }
+
+  .grupoBotonesDemoGuia {
+    gap: 4px;
+    margin-top: 1px;
+    margin-bottom: 1px;
+  }
+
+  .btnAccionDemoGuia {
+    padding: 4px 8px;
+    font-size: 10px;
+    gap: 4px;
+    border-radius: 7px;
+  }
+
+  .barraEdificiosInferior.guiaModoActivo {
+    bottom: 210px !important;
+  }
+
+  .badgePanoramico.guiaElementoResaltadoMapa {
+    bottom: 210px !important;
+  }
+
+  .hudRecorridoDemoGuia {
+    top: 70px !important;
+    width: calc(100% - 24px) !important;
+    max-width: 380px !important;
   }
 }
 
@@ -3136,6 +3941,59 @@ body:has(.RegistroPage) #root {
 
   .seccionStatsUser {
     grid-template-columns: 1fr;
+  }
+
+  .panelDatosCard.guiaModoActivo,
+  .panelConfigCard.guiaModoActivo {
+    max-height: calc(100dvh - 350px);
+    max-height: calc(100vh - 350px);
+    padding: 12px 10px;
+  }
+
+  .guiaVirtualCard {
+    height: auto;
+    padding: 0 8px 6px 8px;
+  }
+
+  .avatarCameliaContenedor {
+    right: 8px;
+    bottom: calc(100% - 115px);
+    width: 210px;
+    height: 300px;
+  }
+
+  .badgeCameliaOnline {
+    top: 0px;
+    font-size: 7.5px;
+    padding: 1px 5px;
+  }
+
+  .globoDialogoCamelia {
+    padding: 10px 12px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+
+  .tituloPasoGuia {
+    font-size: 12px;
+  }
+
+  .textoPasoGuia {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .btnGuiaNav {
+    padding: 5px 12px;
+    font-size: 11px;
+  }
+
+  .barraEdificiosInferior.guiaModoActivo {
+    bottom: 195px !important;
+  }
+
+  .badgePanoramico.guiaElementoResaltadoMapa {
+    bottom: 195px !important;
   }
 }
 
@@ -3221,6 +4079,87 @@ body:has(.RegistroPage) #root {
     max-height: 92dvh;
     overflow-y: auto;
   }
+
+  .panelDatosOverlay.guiaBackdropActivo {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 6px 16px;
+  }
+
+  .panelDatosCard.guiaModoActivo {
+    width: 48%;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    margin: 0;
+  }
+
+  .guiaVirtualWrapper {
+    left: auto;
+    right: 12px;
+    bottom: 6px;
+    width: auto;
+  }
+
+  .guiaVirtualCard {
+    width: 380px;
+    height: calc(100vh - 24px);
+    max-height: 280px;
+  }
+
+  .avatarCameliaContenedor {
+    width: 187px;
+    height: calc(100vh - 20px);
+    max-height: 297px;
+    right: 8px;
+    bottom: 10px;
+  }
+
+  .globoDialogoCamelia {
+    width: 320px;
+    margin-right: 16px;
+    padding: 8px 12px;
+  }
+}
+
+/* --- 5. TABLETS Y PANTALLAS INTERMEDIAS (769px - 1024px) --- */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .panelDatosOverlay.guiaBackdropActivo {
+    padding-left: 20px;
+    padding-right: 20px;
+    justify-content: flex-start;
+  }
+
+  .panelDatosCard.guiaModoActivo {
+    width: 420px;
+    max-width: 48vw;
+    max-height: 82vh;
+  }
+
+  .guiaVirtualWrapper {
+    right: 16px;
+    bottom: 12px;
+  }
+
+  .guiaVirtualCard {
+    width: 480px;
+    height: 470px;
+  }
+
+  .avatarCameliaContenedor {
+    width: 286px;
+    height: 462px;
+    right: 14px;
+    bottom: 10px;
+  }
+
+  .globoDialogoCamelia {
+    width: 400px;
+    margin-right: 24px;
+    margin-bottom: 10px;
+    padding: 15px 18px;
+  }
 }
 
 /* ==============================================================
@@ -3296,8 +4235,13 @@ body:has(.RegistroPage) #root {
 }
 
 @keyframes pulseBadge {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
 }
 
 /* Modal General para Usuario */
@@ -3344,7 +4288,9 @@ body:has(.RegistroPage) #root {
   padding: 10px 12px;
   font-family: inherit;
   font-size: 13px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
   box-sizing: border-box;
 }
 
@@ -3464,9 +4410,17 @@ body:has(.RegistroPage) #root {
 }
 
 @keyframes pulseCheck {
-  0% { transform: scale(0.6); opacity: 0; }
-  70% { transform: scale(1.15); }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .modalFeedbackExito h4 {
@@ -3720,7 +4674,12 @@ body:has(.RegistroPage) #root {
   align-items: center;
   z-index: 60;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
 }
 
 .luzNavidad {
@@ -3774,7 +4733,8 @@ body:has(.RegistroPage) #root {
 }
 
 @keyframes parpadeoLuzNavidad {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.45;
     transform: scale(0.9);
     filter: brightness(0.9);
@@ -3796,9 +4756,16 @@ body:has(.RegistroPage) #root {
 }
 
 @keyframes balanceoNavidad {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(8deg); }
-  75% { transform: rotate(-8deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-8deg);
+  }
 }
 
 /* Botón de Temporada en el Header */
@@ -3824,7 +4791,11 @@ body:has(.RegistroPage) #root {
 }
 
 .btnTemporadaHeader.temporadaOn {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(16, 185, 129, 0.15));
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.15),
+    rgba(16, 185, 129, 0.15)
+  );
   border-color: rgba(56, 189, 248, 0.45);
   color: #38bdf8;
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
@@ -3840,8 +4811,12 @@ body:has(.RegistroPage) #root {
 }
 
 @keyframes rotarNieveSuave {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Botón de Temporada en la barra superior del mapa */
@@ -3875,8 +4850,15 @@ body:has(.RegistroPage) #root {
 }
 
 @keyframes pulsoPuntoNavidad {
-  0%, 100% { transform: scale(1); opacity: 0.8; }
-  50% { transform: scale(1.35); opacity: 1; }
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
 }
 
 /* --------------------------------------------------------------
@@ -3906,7 +4888,9 @@ body:has(.RegistroPage) #root {
   max-width: 520px;
   max-height: 88vh;
   max-height: 88dvh;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 25px rgba(56, 189, 248, 0.12);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    0 0 25px rgba(56, 189, 248, 0.12);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -3998,7 +4982,11 @@ body:has(.RegistroPage) #root {
 }
 
 .tarjetaEstadoTemporada.estadoActivo {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(16, 185, 129, 0.08));
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.1),
+    rgba(16, 185, 129, 0.08)
+  );
   border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
@@ -4232,5 +5220,422 @@ body:has(.RegistroPage) #root {
   transform: translateY(-1px);
 }
 
+/* ==============================================================
+   MODAL DE SELECCIÓN DE MANUALES (MAPA 3D VS PERFIL Y DATOS)
+   ============================================================== */
+.modalSeleccionBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: rgba(10, 15, 29, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  animation: fadeInModalSeleccion 0.25s ease-out;
+}
 
+@keyframes fadeInModalSeleccion {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
+.modalSeleccionCard {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.97) 0%,
+    rgba(30, 41, 59, 0.95) 100%
+  );
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  border-radius: 24px;
+  padding: 24px 28px;
+  max-width: 1040px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  width: 100%;
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.85),
+    0 0 35px rgba(56, 189, 248, 0.15);
+  box-sizing: border-box;
+  animation: scaleUpModalSeleccion 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scaleUpModalSeleccion {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modalSeleccionHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.avatarMiniCamelia {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+  flex-shrink: 0;
+}
+
+.avatarMiniCamelia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.textosHeaderSeleccion {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pillHeaderGuia {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 12px;
+  padding: 2px 9px;
+  width: fit-content;
+}
+
+.tituloModalSeleccion {
+  font-size: 17px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.subtituloModalSeleccion {
+  font-size: 12.5px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.btnCerrarModalSeleccion {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.btnCerrarModalSeleccion:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.gridOpcionesManual {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.tarjetaOpcionManual {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  padding: 18px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.tarjetaOpcionManual:hover {
+  transform: translateY(-3px);
+}
+
+.tarjetaManualMapa:hover {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.1);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(56, 189, 248, 0.2);
+}
+
+.tarjetaManualDatos:hover {
+  border-color: #a78bfa;
+  background: rgba(168, 85, 247, 0.1);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(167, 139, 250, 0.2);
+}
+
+.tarjetaManualConfig:hover {
+  border-color: #fbbf24;
+  background: rgba(245, 158, 11, 0.1);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(251, 191, 36, 0.2);
+}
+
+.tarjetaManualEncuesta:hover {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(245, 158, 11, 0.25);
+}
+
+.tarjetaManualReporte:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(239, 68, 68, 0.25);
+}
+
+.cabeceraTarjetaManual {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.iconoManualBadge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconoMapaBadge {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.iconoDatosBadge {
+  background: rgba(167, 139, 250, 0.15);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.iconoConfigBadge {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.iconoEncuestaBadge {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.iconoReporteBadge {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.pillTipoManual {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+
+.pillMapa {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.pillDatos {
+  background: rgba(167, 139, 250, 0.15);
+  color: #c4b5fd;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.pillConfig {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.pillEncuesta {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.pillReporte {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.tituloTarjetaManual {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.descTarjetaManual {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  margin: 0;
+  flex: 1;
+}
+
+.detallesOpcionManual {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #94a3b8;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
+}
+
+.btnElegirManual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  margin-top: 4px;
+}
+
+.btnElegirMapa {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+}
+
+.btnElegirMapa:hover {
+  background: #0369a1;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.5);
+}
+
+.btnElegirDatos {
+  background: #7c3aed;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+}
+
+.btnElegirDatos:hover {
+  background: #6d28d9;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.5);
+}
+
+.btnElegirConfig {
+  background: #d97706;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+}
+
+.btnElegirConfig:hover {
+  background: #b45309;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.5);
+}
+
+.btnElegirEncuesta {
+  background: #d97706;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+}
+
+.btnElegirEncuesta:hover {
+  background: #b45309;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.5);
+}
+
+.btnElegirReporte {
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+}
+
+.btnElegirReporte:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.5);
+}
+
+.modalSeleccionFooter {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.recordatorioModalSeleccion {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .modalSeleccionCard {
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .gridOpcionesManual {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 14px 0;
+  }
+
+  .avatarMiniCamelia {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tituloModalSeleccion {
+    font-size: 15px;
+  }
+}

@@ -53,7 +53,10 @@ import {
   Download,
   AlertOctagon,
   CheckSquare,
-  Square
+  Square,
+  Briefcase,
+  UploadCloud,
+  FileSpreadsheet
 } from 'lucide-react';
 
 // Registrar componentes de Chart.js
@@ -220,6 +223,23 @@ export default function Admin() {
   const [mensajeDB, setMensajeDB] = useState('');
   const [errorDB, setErrorDB] = useState('');
 
+  // 6. Estados de Personal Administrativo (Nómina y Solicitudes)
+  const [datosAdminPersonal, setDatosAdminPersonal] = useState({
+    nomina: [],
+    solicitudes: [],
+    metricas: { total_nomina: 0, total_solicitudes_pendientes: 0, total_activos: 0 }
+  });
+  const [cargandoAdminPersonal, setCargandoAdminPersonal] = useState(false);
+  const [subiendoExcel, setSubiendoExcel] = useState(false);
+  const [archivoExcel, setArchivoExcel] = useState(null);
+  const [filtroNomina, setFiltroNomina] = useState('');
+  const [filtroSolicitudes, setFiltroSolicitudes] = useState('todas');
+  const [mensajePersonal, setMensajePersonal] = useState('');
+  const [errorPersonal, setErrorPersonal] = useState('');
+  const [modalRechazarSolicitud, setModalRechazarSolicitud] = useState(null);
+  const [motivoRechazoAdmin, setMotivoRechazoAdmin] = useState('');
+  const [procesandoAccion, setProcesandoAccion] = useState(false);
+
   // Nombre legible de la pestaña activa
   const getNombreTab = (tab) => {
     switch (tab) {
@@ -233,6 +253,7 @@ export default function Admin() {
       case 'notificaciones': return 'Notificaciones';
       case 'encuestas': return 'Encuestas';
       case 'base_datos': return 'Base de Datos';
+      case 'administrativos': return 'Personal Administrativo';
       default: return 'General';
     }
   };
@@ -429,6 +450,149 @@ export default function Admin() {
       setTablasSeleccionadasBackup([]);
     } else {
       setTablasSeleccionadasBackup(tablasFiltradasDB.map((t) => t.name));
+    }
+  };
+
+  // ==============================================================
+  // GESTIÓN DE PERSONAL ADMINISTRATIVO (EXCEL Y SOLICITUDES)
+  // ==============================================================
+
+  // Cargar datos de nómina y solicitudes de administrativos
+  const cargarDatosPersonalAdministrativo = useCallback(async () => {
+    setCargandoAdminPersonal(true);
+    try {
+      const res = await axios.get(`${API_BASE_URL}/admin/administrativos/datos`);
+      if (res.data) {
+        setDatosAdminPersonal(res.data);
+      }
+    } catch (err) {
+      console.error('Error al cargar datos de administrativos:', err);
+    } finally {
+      setCargandoAdminPersonal(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (tabActiva === 'administrativos') {
+      cargarDatosPersonalAdministrativo();
+    }
+  }, [tabActiva, cargarDatosPersonalAdministrativo]);
+
+  useEffect(() => {
+    if (adminSesion) {
+      cargarDatosPersonalAdministrativo();
+    }
+  }, [adminSesion, cargarDatosPersonalAdministrativo]);
+
+  // Subir archivo Excel o CSV con nómina
+  const handleSubirExcel = async (e) => {
+    e.preventDefault();
+    if (!archivoExcel) {
+      setErrorPersonal('Por favor selecciona un archivo Excel (.xlsx) o CSV.');
+      return;
+    }
+
+    setSubiendoExcel(true);
+    setMensajePersonal('');
+    setErrorPersonal('');
+
+    const formData = new FormData();
+    formData.append('archivo', archivoExcel);
+    formData.append('admin_username', adminSesion?.username || 'admin');
+
+    try {
+      const res = await axios.post(`${API_BASE_URL}/admin/administrativos/cargar-excel`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      if (res.data) {
+        setMensajePersonal(`✅ ${res.data.message}`);
+        setArchivoExcel(null);
+        cargarDatosPersonalAdministrativo();
+        setTimeout(() => setMensajePersonal(''), 7000);
+      }
+    } catch (err) {
+      setErrorPersonal(err.response?.data?.message || 'Error al procesar el archivo.');
+    } finally {
+      setSubiendoExcel(false);
+    }
+  };
+
+  // Aprobar solicitud de rol administrativo
+  const handleAprobarSolicitud = async (solicitud) => {
+    setProcesandoAccion(true);
+    setMensajePersonal('');
+    setErrorPersonal('');
+
+    try {
+      const res = await axios.post(`${API_BASE_URL}/admin/administrativos/aprobar`, {
+        id_solicitud: solicitud.id_solicitud,
+        admin_username: adminSesion?.username || 'admin',
+      });
+
+      if (res.data) {
+        setMensajePersonal(`🎉 ${res.data.message}`);
+        cargarDatosPersonalAdministrativo();
+        cargarDashboard();
+        setTimeout(() => setMensajePersonal(''), 6000);
+      }
+    } catch (err) {
+      setErrorPersonal(err.response?.data?.message || 'Error al aprobar la solicitud.');
+    } finally {
+      setProcesandoAccion(false);
+    }
+  };
+
+  // Rechazar solicitud de rol administrativo
+  const handleRechazarSolicitudSubmit = async (e) => {
+    e.preventDefault();
+    if (!modalRechazarSolicitud) return;
+
+    setProcesandoAccion(true);
+    try {
+      const res = await axios.post(`${API_BASE_URL}/admin/administrativos/rechazar`, {
+        id_solicitud: modalRechazarSolicitud.id_solicitud,
+        motivo_rechazo: motivoRechazoAdmin || 'No figura en la nómina oficial.',
+        admin_username: adminSesion?.username || 'admin',
+      });
+
+      if (res.data) {
+        setMensajePersonal('Solicitud rechazada con éxito.');
+        setModalRechazarSolicitud(null);
+        setMotivoRechazoAdmin('');
+        cargarDatosPersonalAdministrativo();
+        setTimeout(() => setMensajePersonal(''), 5000);
+      }
+    } catch (err) {
+      setErrorPersonal(err.response?.data?.message || 'Error al rechazar solicitud.');
+    } finally {
+      setProcesandoAccion(false);
+    }
+  };
+
+  // Eliminar un funcionario individual de la nómina
+  const handleEliminarNomina = async (id) => {
+    if (!window.confirm('¿Deseas eliminar este funcionario de la lista de nómina?')) return;
+    try {
+      await axios.delete(`${API_BASE_URL}/admin/administrativos/nomina/${id}`);
+      setMensajePersonal('Funcionario eliminado de la nómina.');
+      cargarDatosPersonalAdministrativo();
+      setTimeout(() => setMensajePersonal(''), 4000);
+    } catch (err) {
+      setErrorPersonal(err.response?.data?.message || 'Error al eliminar registro.');
+    }
+  };
+
+  // Vaciar toda la nómina
+  const handleLimpiarNomina = async () => {
+    if (!window.confirm('⚠️ ¿Estás seguro de vaciar toda la nómina de funcionarios? Esta acción no se puede deshacer.')) return;
+    try {
+      await axios.delete(`${API_BASE_URL}/admin/administrativos/nomina-limpiar`);
+      setMensajePersonal('Nómina vaciada exitosamente.');
+      cargarDatosPersonalAdministrativo();
+      setTimeout(() => setMensajePersonal(''), 4000);
+    } catch (err) {
+      setErrorPersonal(err.response?.data?.message || 'Error al vaciar nómina.');
     }
   };
 
@@ -1399,6 +1563,21 @@ export default function Admin() {
               <Database size={16} />
               <span>Base de Datos</span>
               {resumenDB && <span className="badgeTabCount">{resumenDB.total_tablas}</span>}
+            </button>
+
+            {/* 11. Personal Administrativo */}
+            <button
+              type="button"
+              className={`btnTab ${tabActiva === 'administrativos' ? 'activo' : ''}`}
+              onClick={() => setTabActiva('administrativos')}
+            >
+              <Briefcase size={16} />
+              <span>Administrativos</span>
+              {datosAdminPersonal?.metricas?.total_solicitudes_pendientes > 0 && (
+                <span className="badgeTabCount" style={{ backgroundColor: '#f59e0b', color: '#0f172a', fontWeight: 'bold' }}>
+                  {datosAdminPersonal.metricas.total_solicitudes_pendientes}
+                </span>
+              )}
             </button>
           </div>
 
@@ -2725,6 +2904,515 @@ export default function Admin() {
               </div>
             </>
           )}
+
+          {/* ==============================================================
+              CONTENIDO DE LA PESTAÑA 11: PERSONAL ADMINISTRATIVO (EXCEL & SOLICITUDES)
+              ============================================================== */}
+          {tabActiva === 'administrativos' && (
+            <>
+              {/* Alertas */}
+              {mensajePersonal && (
+                <div className="alertaAdminExito" style={{ marginBottom: '16px' }}>
+                  <CheckCircle2 size={18} />
+                  <span>{mensajePersonal}</span>
+                </div>
+              )}
+              {errorPersonal && (
+                <div className="alertaAdminError" style={{ marginBottom: '16px' }}>
+                  <AlertTriangle size={18} />
+                  <span>{errorPersonal}</span>
+                </div>
+              )}
+
+              {/* Tarjetas de Métricas de Personal */}
+              <div className="gridMetricasDB" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+                <div className="cardMetricaDB">
+                  <div className="iconMetricaDB" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}>
+                    <FileSpreadsheet size={22} />
+                  </div>
+                  <div className="infoMetricaDB">
+                    <span>Nómina Oficial (Excel)</span>
+                    <b>{datosAdminPersonal?.metricas?.total_nomina || 0} funcionarios</b>
+                  </div>
+                </div>
+
+                <div className="cardMetricaDB">
+                  <div className="iconMetricaDB" style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8' }}>
+                    <Clock size={22} />
+                  </div>
+                  <div className="infoMetricaDB">
+                    <span>Solicitudes Pendientes</span>
+                    <b>{datosAdminPersonal?.metricas?.total_solicitudes_pendientes || 0}</b>
+                  </div>
+                </div>
+
+                <div className="cardMetricaDB">
+                  <div className="iconMetricaDB" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
+                    <Briefcase size={22} />
+                  </div>
+                  <div className="infoMetricaDB">
+                    <span>Administrativos Activos</span>
+                    <b>{datosAdminPersonal?.metricas?.total_activos || 0}</b>
+                  </div>
+                </div>
+              </div>
+
+              {/* SECCIÓN 1: CARGUE DE NÓMINA EN EXCEL / CSV */}
+              <div style={{
+                backgroundColor: 'rgba(15, 23, 42, 0.5)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: '12px',
+                padding: '20px',
+                marginTop: '20px',
+                marginBottom: '24px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 6px 0', fontSize: '1.05rem', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <FileSpreadsheet size={18} color="#f59e0b" />
+                      <span>Cargar Nómina Institucional (Excel / CSV)</span>
+                    </h3>
+                    <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.84rem', lineHeight: '1.4' }}>
+                      Sube el archivo oficial con los datos de los funcionarios. Las columnas estándar esperadas son: <code>NUMERO_DOCUMENTO</code>, <code>NOMBRES</code>, <code>APELLIDOS</code>, <code>CARGO</code>, <code>DEPENDENCIA</code>, <code>CORREO_INSTITUCIONAL</code>, <code>TELEFONO_EXTENSION</code>.
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    <a
+                      href="/plantilla_administrativos_prueba.xlsx"
+                      download="plantilla_administrativos_prueba.xlsx"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 14px',
+                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                        color: '#38bdf8',
+                        border: '1px solid rgba(56, 189, 248, 0.3)',
+                        borderRadius: '8px',
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        textDecoration: 'none'
+                      }}
+                    >
+                      <Download size={14} />
+                      <span>Descargar Plantilla Excel</span>
+                    </a>
+
+                    {datosAdminPersonal?.nomina?.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleLimpiarNomina}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '8px 14px',
+                          backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                          color: '#f87171',
+                          border: '1px solid rgba(239, 68, 68, 0.3)',
+                          borderRadius: '8px',
+                          fontSize: '0.82rem',
+                          fontWeight: 600,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Trash2 size={14} />
+                        <span>Vaciar Nómina</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <form onSubmit={handleSubirExcel} style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div style={{ flex: 1, minWidth: '260px' }}>
+                    <input
+                      type="file"
+                      accept=".xlsx,.csv"
+                      onChange={(e) => setArchivoExcel(e.target.files[0] || null)}
+                      disabled={subiendoExcel}
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        backgroundColor: '#0f172a',
+                        border: '1px dashed rgba(255, 255, 255, 0.2)',
+                        borderRadius: '8px',
+                        color: '#f8fafc',
+                        fontSize: '0.85rem'
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={!archivoExcel || subiendoExcel}
+                    style={{
+                      padding: '9px 18px',
+                      backgroundColor: subiendoExcel ? '#64748b' : '#f59e0b',
+                      color: '#0f172a',
+                      border: 'none',
+                      borderRadius: '8px',
+                      fontWeight: 700,
+                      fontSize: '0.85rem',
+                      cursor: (!archivoExcel || subiendoExcel) ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    <UploadCloud size={16} />
+                    <span>{subiendoExcel ? 'Procesando Archivo...' : 'Cargar y Procesar'}</span>
+                  </button>
+                </form>
+              </div>
+
+              {/* SECCIÓN 2: BANDEJA DE SOLICITUDES DE CAMBIO DE ROL */}
+              <div style={{
+                backgroundColor: 'rgba(15, 23, 42, 0.5)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: '12px',
+                padding: '20px',
+                marginBottom: '24px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 4px 0', fontSize: '1.05rem', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Briefcase size={18} color="#38bdf8" />
+                      <span>Solicitudes de Cambio de Rol Administrativo</span>
+                    </h3>
+                    <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.84rem' }}>
+                      Verifica que los datos del solicitante coincidan con el Excel y autoriza su nuevo rol con un clic.
+                    </p>
+                  </div>
+
+                  {/* Filtros de Solicitudes */}
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    {['todas', 'pendientes', 'aprobadas', 'rechazadas'].map((filtro) => (
+                      <button
+                        key={filtro}
+                        type="button"
+                        onClick={() => setFiltroSolicitudes(filtro)}
+                        style={{
+                          padding: '5px 12px',
+                          borderRadius: '6px',
+                          border: 'none',
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          backgroundColor: filtroSolicitudes === filtro ? '#38bdf8' : 'rgba(255, 255, 255, 0.05)',
+                          color: filtroSolicitudes === filtro ? '#0f172a' : '#94a3b8',
+                          textTransform: 'capitalize'
+                        }}
+                      >
+                        {filtro}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tabla de Solicitudes */}
+                <div className="tablaAdminContenedor">
+                  <table className="tablaAdmin">
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Solicitante</th>
+                        <th>Cédula / Documento</th>
+                        <th>Verificación contra Nómina (Excel)</th>
+                        <th>Estado</th>
+                        <th style={{ textAlign: 'center' }}>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(() => {
+                        const solicitudesFiltradas = (datosAdminPersonal?.solicitudes || []).filter((s) => {
+                          if (filtroSolicitudes === 'pendientes') return s.estado === 'pendiente';
+                          if (filtroSolicitudes === 'aprobadas') return s.estado === 'aprobada';
+                          if (filtroSolicitudes === 'rechazadas') return s.estado === 'rechazada';
+                          return true;
+                        });
+
+                        if (solicitudesFiltradas.length === 0) {
+                          return (
+                            <tr>
+                              <td colSpan="6" style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                                No hay solicitudes de rol administrativo en este estado.
+                              </td>
+                            </tr>
+                          );
+                        }
+
+                        return solicitudesFiltradas.map((s) => (
+                          <tr key={s.id_solicitud}>
+                            <td style={{ fontSize: '0.8rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>
+                              {new Date(s.fecha_solicitud).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                            </td>
+                            <td>
+                              <div style={{ fontWeight: 600, color: '#f8fafc' }}>
+                                {s.nombres} {s.apellidos}
+                              </div>
+                              <small style={{ color: '#64748b' }}>{s.correo_solicitante || 'Sin correo'}</small>
+                            </td>
+                            <td>
+                              <code style={{ backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '2px 6px', borderRadius: '4px', color: '#38bdf8' }}>
+                                {s.numero_documento}
+                              </code>
+                            </td>
+                            <td>
+                              {s.coincide_nomina ? (
+                                <div style={{
+                                  backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                  border: '1px solid rgba(16, 185, 129, 0.3)',
+                                  borderRadius: '6px',
+                                  padding: '6px 10px',
+                                  fontSize: '0.8rem'
+                                }}>
+                                  <div style={{ color: '#10b981', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    <CheckCircle2 size={13} />
+                                    <span>Coincide con Nómina ({s.similitud_nombre}% nombre)</span>
+                                  </div>
+                                  <div style={{ color: '#cbd5e1', marginTop: '2px' }}>
+                                    <strong>Cargo:</strong> {s.datos_nomina?.cargo}
+                                  </div>
+                                  <div style={{ color: '#94a3b8', fontSize: '0.74rem' }}>
+                                    {s.datos_nomina?.dependencia}
+                                  </div>
+                                </div>
+                              ) : (
+                                <div style={{
+                                  backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                                  borderRadius: '6px',
+                                  padding: '6px 10px',
+                                  color: '#f87171',
+                                  fontSize: '0.8rem',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '6px'
+                                }}>
+                                  <XCircle size={14} />
+                                  <span>No encontrado en nómina</span>
+                                </div>
+                              )}
+                            </td>
+                            <td>
+                              <span style={{
+                                display: 'inline-block',
+                                padding: '3px 8px',
+                                borderRadius: '6px',
+                                fontSize: '0.75rem',
+                                fontWeight: 700,
+                                textTransform: 'uppercase',
+                                backgroundColor: s.estado === 'aprobada'
+                                  ? 'rgba(16, 185, 129, 0.15)'
+                                  : (s.estado === 'rechazada' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(245, 158, 11, 0.15)'),
+                                color: s.estado === 'aprobada'
+                                  ? '#34d399'
+                                  : (s.estado === 'rechazada' ? '#f87171' : '#fbbf24')
+                              }}>
+                                {s.estado}
+                              </span>
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              {s.estado === 'pendiente' ? (
+                                <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAprobarSolicitud(s)}
+                                    disabled={procesandoAccion}
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
+                                      padding: '6px 10px',
+                                      backgroundColor: '#10b981',
+                                      color: '#ffffff',
+                                      border: 'none',
+                                      borderRadius: '6px',
+                                      fontSize: '0.78rem',
+                                      fontWeight: 600,
+                                      cursor: 'pointer'
+                                    }}
+                                    title="Aprobar cambio a rol Administrativo"
+                                  >
+                                    <CheckCircle2 size={13} />
+                                    <span>Aprobar</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setModalRechazarSolicitud(s);
+                                      setMotivoRechazoAdmin('');
+                                    }}
+                                    disabled={procesandoAccion}
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
+                                      padding: '6px 10px',
+                                      backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                                      color: '#f87171',
+                                      border: '1px solid rgba(239, 68, 68, 0.3)',
+                                      borderRadius: '6px',
+                                      fontSize: '0.78rem',
+                                      fontWeight: 600,
+                                      cursor: 'pointer'
+                                    }}
+                                    title="Rechazar solicitud"
+                                  >
+                                    <XCircle size={13} />
+                                    <span>Rechazar</span>
+                                  </button>
+                                </div>
+                              ) : (
+                                <small style={{ color: '#64748b', fontSize: '0.75rem' }}>
+                                  {s.revisado_por ? `Por ${s.revisado_por}` : 'Procesada'}
+                                </small>
+                              )}
+                            </td>
+                          </tr>
+                        ));
+                      })()}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* SECCIÓN 3: TABLA DE FUNCIONARIOS CARGADOS EN NÓMINA */}
+              <div style={{
+                backgroundColor: 'rgba(15, 23, 42, 0.5)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: '12px',
+                padding: '20px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 4px 0', fontSize: '1.05rem', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Users size={18} color="#f59e0b" />
+                      <span>Funcionarios Registrados en Nómina Oficial ({datosAdminPersonal?.nomina?.length || 0})</span>
+                    </h3>
+                    <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.84rem' }}>
+                      Lista blanca cargada desde Excel para validación institucional.
+                    </p>
+                  </div>
+
+                  {/* Buscador en Nómina */}
+                  <div style={{ position: 'relative', width: '260px' }}>
+                    <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+                    <input
+                      type="text"
+                      placeholder="Buscar por cédula, nombre o cargo..."
+                      value={filtroNomina}
+                      onChange={(e) => setFiltroNomina(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '7px 10px 7px 30px',
+                        backgroundColor: '#0f172a',
+                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        borderRadius: '6px',
+                        color: '#f8fafc',
+                        fontSize: '0.82rem'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="tablaAdminContenedor">
+                  <table className="tablaAdmin">
+                    <thead>
+                      <tr>
+                        <th>Cédula</th>
+                        <th>Funcionario</th>
+                        <th>Cargo</th>
+                        <th>Dependencia</th>
+                        <th>Correo / Ext.</th>
+                        <th>Estado</th>
+                        <th style={{ textAlign: 'center' }}>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(() => {
+                        const nominaFiltrada = (datosAdminPersonal?.nomina || []).filter((n) => {
+                          if (!filtroNomina) return true;
+                          const q = filtroNomina.toLowerCase();
+                          return (
+                            (n.numero_documento && n.numero_documento.toLowerCase().includes(q)) ||
+                            (n.nombres && n.nombres.toLowerCase().includes(q)) ||
+                            (n.apellidos && n.apellidos.toLowerCase().includes(q)) ||
+                            (n.cargo && n.cargo.toLowerCase().includes(q)) ||
+                            (n.dependencia && n.dependencia.toLowerCase().includes(q))
+                          );
+                        });
+
+                        if (nominaFiltrada.length === 0) {
+                          return (
+                            <tr>
+                              <td colSpan="7" style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                                No hay funcionarios cargados en la nómina. Sube un archivo Excel arriba para comenzar.
+                              </td>
+                            </tr>
+                          );
+                        }
+
+                        return nominaFiltrada.map((item) => (
+                          <tr key={item.id_nomina}>
+                            <td>
+                              <code style={{ color: '#38bdf8' }}>{item.numero_documento}</code>
+                            </td>
+                            <td style={{ fontWeight: 600, color: '#f8fafc' }}>
+                              {item.nombres} {item.apellidos}
+                            </td>
+                            <td style={{ color: '#cbd5e1' }}>
+                              {item.cargo}
+                            </td>
+                            <td style={{ color: '#94a3b8', fontSize: '0.84rem' }}>
+                              {item.dependencia}
+                            </td>
+                            <td style={{ fontSize: '0.8rem' }}>
+                              <div style={{ color: '#38bdf8' }}>{item.correo_institucional || 'N/A'}</div>
+                              {item.telefono_extension && (
+                                <small style={{ color: '#64748b' }}>Ext: {item.telefono_extension}</small>
+                              )}
+                            </td>
+                            <td>
+                              <span style={{
+                                display: 'inline-block',
+                                padding: '2px 8px',
+                                borderRadius: '6px',
+                                fontSize: '0.74rem',
+                                fontWeight: 700,
+                                textTransform: 'capitalize',
+                                backgroundColor: item.estado === 'vinculado' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(56, 189, 248, 0.15)',
+                                color: item.estado === 'vinculado' ? '#34d399' : '#38bdf8'
+                              }}>
+                                {item.estado}
+                              </span>
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              <button
+                                type="button"
+                                onClick={() => handleEliminarNomina(item.id_nomina)}
+                                style={{
+                                  background: 'none',
+                                  border: 'none',
+                                  color: '#f87171',
+                                  cursor: 'pointer',
+                                  padding: '4px'
+                                }}
+                                title="Eliminar funcionario de la nómina"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </td>
+                          </tr>
+                        ));
+                      })()}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -3088,6 +3776,78 @@ export default function Admin() {
                 >
                   <Trash2 size={15} />
                   <span>{formateandoTabla ? 'Formateando...' : 'Confirmar y Formatear Tabla'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Rechazar Solicitud Administrativo */}
+      {modalRechazarSolicitud && (
+        <div className="modalAdminOverlay">
+          <div className="modalAdminCard" style={{ maxWidth: '480px' }}>
+            <div className="modalAdminHeader">
+              <h3>
+                <AlertTriangle size={18} color="#ef4444" />
+                Rechazar Solicitud de Rol
+              </h3>
+              <button
+                type="button"
+                className="btnCerrarModalAdmin"
+                onClick={() => setModalRechazarSolicitud(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleRechazarSolicitudSubmit}>
+              <div className="modalAdminBody" style={{ padding: '20px' }}>
+                <p style={{ color: '#cbd5e1', fontSize: '0.88rem', margin: '0 0 14px 0', lineHeight: '1.4' }}>
+                  Vas a rechazar la solicitud de <strong>{modalRechazarSolicitud.nombres} {modalRechazarSolicitud.apellidos}</strong> (CC: {modalRechazarSolicitud.numero_documento}).
+                </p>
+                <div className="grupoCampoAdmin">
+                  <label>Motivo del Rechazo:</label>
+                  <textarea
+                    value={motivoRechazoAdmin}
+                    onChange={(e) => setMotivoRechazoAdmin(e.target.value)}
+                    placeholder="Ej: El documento o nombre no concuerda con la nómina oficial..."
+                    rows={3}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      backgroundColor: '#0f172a',
+                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      borderRadius: '8px',
+                      color: '#f8fafc',
+                      fontSize: '0.88rem'
+                    }}
+                    required
+                  />
+                </div>
+              </div>
+              <div className="modalAdminFooter">
+                <button
+                  type="button"
+                  className="btnModalCancelar"
+                  onClick={() => setModalRechazarSolicitud(null)}
+                  disabled={procesandoAccion}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    padding: '9px 18px',
+                    backgroundColor: '#ef4444',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                  disabled={procesandoAccion}
+                >
+                  {procesandoAccion ? 'Rechazando...' : 'Confirmar Rechazo'}
                 </button>
               </div>
             </form>

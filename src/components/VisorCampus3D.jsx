@@ -100,7 +100,11 @@ export default function VisorCampus3D({
   onReorientar,
   temporadaActiva,
   onNavegandoChange,
-  accionesExtra
+  accionesExtra,
+  claseControl3D = '',
+  claseBadgePanoramico = '',
+  claseRecorrido = '',
+  visorApiRef = null
 }) {
   const mountRef = useRef(null);
   const snowPointsRef = useRef(null);
@@ -164,6 +168,7 @@ export default function VisorCampus3D({
   const [mostrarRedGrafos, setMostrarRedGrafos] = useState(false);
   const [ajustesGraficos, setAjustesGraficos] = useState(obtenerAjustesIniciales);
   const [mostrarConfiguracion, setMostrarConfiguracion] = useState(false);
+  const [triggerGuiaConfig, setTriggerGuiaConfig] = useState(0);
   const [calidadUltra, setCalidadUltra] = useState(() => {
     const init = obtenerAjustesIniciales();
     return init.modoUltra !== undefined ? init.modoUltra : false;
@@ -190,6 +195,25 @@ export default function VisorCampus3D({
   const toggleRedGrafosRef = useRef(null);
   const toggleCalidadRef = useRef(null);
   const teletransportarPuntoInicioRef = useRef(null);
+  const darPasoManualRef = useRef(null);
+
+  // Exponer API del Visor hacia el componente padre para demostraciones y automatización
+  useEffect(() => {
+    if (visorApiRef) {
+      visorApiRef.current = {
+        darPasoManual: (target) => darPasoManualRef.current && darPasoManualRef.current(target),
+        pausarRecorrido: () => pausarRecorridoRef.current && pausarRecorridoRef.current(),
+        detenerRecorrido: () => detenerRecorridoRef.current && detenerRecorridoRef.current(),
+        saltarDestino: (dest) => saltarDestinoRef.current && saltarDestinoRef.current(dest),
+        recentrar: () => recentrarRef.current && recentrarRef.current(),
+        teletransportarInicio: (punto) => teletransportarPuntoInicioRef.current && teletransportarPuntoInicioRef.current(punto),
+        abrirConfiguracionConGuia: () => {
+          setMostrarConfiguracion(true);
+          setTriggerGuiaConfig(Date.now());
+        }
+      };
+    }
+  }, [visorApiRef]);
 
   // Referencias para callbacks, destino y punto de inicio sin reiniciar WebGL
   const onCargaCompletaRef = useRef(onCargaCompleta);
@@ -657,13 +681,22 @@ export default function VisorCampus3D({
       }
     };
 
-    // Da un paso manual fluido hacia el POI de la flecha
-    const darPasoManual = (targetNodeId) => {
+    // Da un paso manual fluido hacia el POI de la flecha o un nodo específico (por ID o nombre)
+    const darPasoManual = (targetNodeIdOrName) => {
       if (stepState.isStepping || isNavigating) return;
-      const targetNode = poiGraphService.getNode(targetNodeId);
+      let targetNode = null;
+      if (typeof targetNodeIdOrName === 'string') {
+        targetNode = poiGraphService.getNodeByName(targetNodeIdOrName);
+      } else if (typeof targetNodeIdOrName === 'number') {
+        targetNode = poiGraphService.getNode(targetNodeIdOrName);
+      }
+      if (!targetNode && stepState.currentArrowNodeId !== null) {
+        targetNode = poiGraphService.getNode(stepState.currentArrowNodeId);
+      }
       if (!targetNode) return;
 
       stepState.isStepping = true;
+      stepState.targetNodeId = targetNode.id;
       setDandoPaso(true);
       stepState.startTime = performance.now();
       stepStartPos.copy(camera.position);
@@ -678,6 +711,7 @@ export default function VisorCampus3D({
       }
       stepState.startYaw = currentYaw;
     };
+    darPasoManualRef.current = darPasoManual;
 
     let pinMesh = null;
     let ringMesh = null;
@@ -1072,7 +1106,11 @@ export default function VisorCampus3D({
     };
 
     // Saltar directamente al final del camino (Teletransporte instantáneo al destino)
-    saltarDestinoRef.current = () => {
+    saltarDestinoRef.current = (destinoFallback = null) => {
+      const destTarget = destinoFallback || destinoActivoRef.current;
+      if ((!activePath || activePath.length < 2) && destTarget && orientarDestinoRef.current) {
+        orientarDestinoRef.current(destTarget);
+      }
       if (!activePath || activePath.length < 2) return;
       isNavigating = false;
       isArriving = false;
@@ -2441,8 +2479,12 @@ export default function VisorCampus3D({
           targetYaw = stepState.targetYaw;
           stepState.isStepping = false;
           setDandoPaso(false);
-          stepState.currentCameraNodeId = stepState.currentArrowNodeId;
-          const reached = poiGraphService.getNode(stepState.currentArrowNodeId);
+          const finalNodeId = (stepState.targetNodeId !== undefined && stepState.targetNodeId !== null)
+            ? stepState.targetNodeId
+            : stepState.currentArrowNodeId;
+          stepState.currentCameraNodeId = finalNodeId;
+          stepState.targetNodeId = null;
+          const reached = poiGraphService.getNode(finalNodeId);
           if (reached) {
             setNodoActualCamara(reached.name);
           }
@@ -2806,7 +2848,7 @@ export default function VisorCampus3D({
   return (
     <div className="visorCampusWrapper" ref={mountRef} style={{ touchAction: 'none' }}>
       {/* Indicador de estado y orientación 360° */}
-      <div className="badgePanoramico">
+      <div className={`badgePanoramico ${claseBadgePanoramico}`}>
         <Eye size={15} color="#38bdf8" />
         <span ref={badgeTextRef}>
           {navegando
@@ -2820,7 +2862,7 @@ export default function VisorCampus3D({
       </div>
 
       {/* Barra vertical de herramientas y controles al lado */}
-      <div className="botonesControl3D">
+      <div className={`botonesControl3D ${claseControl3D}`}>
         {accionesExtra}
         {accionesExtra && <div className="separadorControles3D" />}
         <button
@@ -2858,7 +2900,7 @@ export default function VisorCampus3D({
         <div
           className={`panelRecorridoCamara ${navegando ? 'enRecorridoActivo' : ''} ${
             panelMinimizado ? 'panelMinimizado' : ''
-          }`}
+          } ${claseRecorrido}`}
         >
           {/* Cabecera / Información de ruta: visible si no está minimizado */}
           {!panelMinimizado ? (
@@ -2999,6 +3041,7 @@ export default function VisorCampus3D({
           onAplicarPreset={aplicarPreset}
           onRestablecer={restablecerAjustes}
           onCerrar={() => setMostrarConfiguracion(false)}
+          forzarInicioGuia={triggerGuiaConfig}
         />
       )}
     </div>
