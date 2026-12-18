@@ -2108,6 +2108,7 @@ export default function VisorCampus3D({
             Empty_Arbol_PalG: []
           };
 
+          const arbolesEstaticosAEliminar = [];
           model.traverse((child) => {
             const n = (child.name || '').toLowerCase();
             if (n.startsWith('empty_arbol') || n.includes('empty_arbol')) {
@@ -2125,7 +2126,14 @@ export default function VisorCampus3D({
               } else if (n.includes('empty_arbol4')) {
                 emptiesPorTipo.Empty_Arbol4.push(child);
               }
+            } else if (n.startsWith('arbol') && (n.includes('_inst') || child.isMesh)) {
+              // Ocultar y descartar mallas de árboles estáticos duplicados exportados en Unimap.gltf
+              child.visible = false;
+              arbolesEstaticosAEliminar.push(child);
             }
+          });
+          arbolesEstaticosAEliminar.forEach((node) => {
+            if (node.parent) node.parent.remove(node);
           });
 
           instancedTreesGroup = new THREE.Group();
