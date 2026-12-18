@@ -317,7 +317,7 @@ cache_js_path = os.path.join(base_dir, "src/services/cacheCampus3D.js")
 with open(cache_js_path, "r", encoding="utf-8") as f:
     cache_code = f.read()
 
-cache_code = re.sub(r"CACHE_NAME = 'unimap-3d-cache-v\d+'", "CACHE_NAME = 'unimap-3d-cache-v27'", cache_code)
+cache_code = re.sub(r"CACHE_NAME = 'unimap-3d-cache-v\d+'", "CACHE_NAME = 'unimap-3d-cache-v28'", cache_code)
 cache_code = re.sub(r"const PESO_PART1_APROX = \d+;", f"const PESO_PART1_APROX = {len1};", cache_code)
 cache_code = re.sub(r"const PESO_PART2_APROX = \d+;", f"const PESO_PART2_APROX = {len2};", cache_code)
 
@@ -328,8 +328,8 @@ sw_path = os.path.join(base_dir, "public/sw.js")
 with open(sw_path, "r", encoding="utf-8") as f:
     sw_code = f.read()
 
-sw_code = re.sub(r"unimap-offline-v\d+", "unimap-offline-v27", sw_code)
-sw_code = re.sub(r"CACHE_NAME = 'unimap-3d-cache-v\d+'", "CACHE_NAME = 'unimap-3d-cache-v27'", sw_code)
+sw_code = re.sub(r"unimap-offline-v\d+", "unimap-offline-v28", sw_code)
+sw_code = re.sub(r"CACHE_NAME = 'unimap-3d-cache-v\d+'", "CACHE_NAME = 'unimap-3d-cache-v28'", sw_code)
 
 with open(sw_path, "w", encoding="utf-8") as f:
     f.write(sw_code)
