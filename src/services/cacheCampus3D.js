@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 
-export const CACHE_NAME = 'unimap-3d-cache-v26';
+export const CACHE_NAME = 'unimap-3d-cache-v27';
 export const GLTF_URL = '/Modelo3D/Unimap.gltf';
 export const BIN_PART1_URL = '/Modelo3D/Unimap_part1.bin';
 export const BIN_PART2_URL = '/Modelo3D/Unimap_part2.bin';
+export const BIN_PART3_URL = '/Modelo3D/Unimap_part3.bin';
 export const ARBOLES_GLB_URL = '/Modelo3D/modelosArboles.glb';
 
 /**
@@ -23,8 +24,9 @@ export async function estaModeloEnCache() {
     const hasGltf = await cache.match(GLTF_URL);
     const hasBin1 = await cache.match(BIN_PART1_URL);
     const hasBin2 = await cache.match(BIN_PART2_URL);
+    const hasBin3 = await cache.match(BIN_PART3_URL);
     const hasArboles = await cache.match(ARBOLES_GLB_URL);
-    return Boolean(hasGltf && hasBin1 && hasBin2 && hasArboles);
+    return Boolean(hasGltf && hasBin1 && hasBin2 && hasBin3 && hasArboles);
   } catch (err) {
     console.warn('Aviso comprobando Cache API:', err.message);
     return false;
@@ -125,18 +127,22 @@ export async function prepararCacheThreeJS(onProgreso = () => {}) {
     let cachedGltf = await cache.match(GLTF_URL);
     let cachedBin1 = await cache.match(BIN_PART1_URL);
     let cachedBin2 = await cache.match(BIN_PART2_URL);
+    let cachedBin3 = await cache.match(BIN_PART3_URL);
     let cachedArboles = await cache.match(ARBOLES_GLB_URL);
 
     // 1. CASO HIT: Los archivos ya están guardados en el disco del usuario
-    if (cachedGltf && cachedBin1 && cachedBin2 && cachedArboles) {
-      if (onProgreso) onProgreso(20, 'Recuperando modelo desde caché local...');
+    if (cachedGltf && cachedBin1 && cachedBin2 && cachedBin3 && cachedArboles) {
+      if (onProgreso) onProgreso(15, 'Recuperando modelo desde caché local...');
       const gltfText = await cachedGltf.text();
       
-      if (onProgreso) onProgreso(45, 'Cargando geometría binaria (1/2)...');
+      if (onProgreso) onProgreso(35, 'Cargando geometría binaria (1/3)...');
       const bin1Buffer = await cachedBin1.arrayBuffer();
 
-      if (onProgreso) onProgreso(70, 'Cargando geometría binaria (2/2)...');
+      if (onProgreso) onProgreso(55, 'Cargando geometría binaria (2/3)...');
       const bin2Buffer = await cachedBin2.arrayBuffer();
+
+      if (onProgreso) onProgreso(75, 'Cargando geometría binaria (3/3)...');
+      const bin3Buffer = await cachedBin3.arrayBuffer();
 
       if (onProgreso) onProgreso(90, 'Cargando modelos de vegetación 3D...');
       const arbolesBuffer = await cachedArboles.arrayBuffer();
@@ -145,6 +151,7 @@ export async function prepararCacheThreeJS(onProgreso = () => {}) {
       inyectarEnThreeCache(GLTF_URL, gltfText);
       inyectarEnThreeCache(BIN_PART1_URL, bin1Buffer);
       inyectarEnThreeCache(BIN_PART2_URL, bin2Buffer);
+      inyectarEnThreeCache(BIN_PART3_URL, bin3Buffer);
       inyectarEnThreeCache(ARBOLES_GLB_URL, arbolesBuffer);
 
       if (onProgreso) onProgreso(100, 'Modelo 3D y vegetación listos');
@@ -157,33 +164,44 @@ export async function prepararCacheThreeJS(onProgreso = () => {}) {
     if (!gltfResponse.ok) throw new Error('No se pudo descargar Unimap.gltf');
     const gltfText = await gltfResponse.text();
 
-    if (onProgreso) onProgreso(15, 'Descargando geometría del campus (1/2)...');
+    if (onProgreso) onProgreso(10, 'Descargando geometría del campus (1/3)...');
     const bin1Response = await fetchConProgreso(
       BIN_PART1_URL,
       (pct) => {
-        const mappedPct = Math.round(15 + (pct * 0.35));
-        if (onProgreso) onProgreso(mappedPct, `Descargando geometría 1/2 (${pct}%)...`);
+        const mappedPct = Math.round(10 + (pct * 0.25));
+        if (onProgreso) onProgreso(mappedPct, `Descargando geometría 1/3 (${pct}%)...`);
       },
-      11240372
+      17396304
     );
     const bin1Buffer = await bin1Response.arrayBuffer();
 
-    if (onProgreso) onProgreso(50, 'Descargando geometría del campus (2/2)...');
+    if (onProgreso) onProgreso(35, 'Descargando geometría del campus (2/3)...');
     const bin2Response = await fetchConProgreso(
       BIN_PART2_URL,
       (pct) => {
-        const mappedPct = Math.round(50 + (pct * 0.30));
-        if (onProgreso) onProgreso(mappedPct, `Descargando geometría 2/2 (${pct}%)...`);
+        const mappedPct = Math.round(35 + (pct * 0.25));
+        if (onProgreso) onProgreso(mappedPct, `Descargando geometría 2/3 (${pct}%)...`);
       },
-      11148052
+      17434352
     );
     const bin2Buffer = await bin2Response.arrayBuffer();
 
-    if (onProgreso) onProgreso(80, 'Descargando modelos de vegetación optimizados...');
+    if (onProgreso) onProgreso(60, 'Descargando geometría del campus (3/3)...');
+    const bin3Response = await fetchConProgreso(
+      BIN_PART3_URL,
+      (pct) => {
+        const mappedPct = Math.round(60 + (pct * 0.22));
+        if (onProgreso) onProgreso(mappedPct, `Descargando geometría 3/3 (${pct}%)...`);
+      },
+      17343960
+    );
+    const bin3Buffer = await bin3Response.arrayBuffer();
+
+    if (onProgreso) onProgreso(82, 'Descargando modelos de vegetación optimizados...');
     const arbolesResponse = await fetchConProgreso(
       ARBOLES_GLB_URL,
       (pct) => {
-        const mappedPct = Math.round(80 + (pct * 0.18));
+        const mappedPct = Math.round(82 + (pct * 0.16));
         if (onProgreso) onProgreso(mappedPct, `Descargando vegetación (${pct}%)...`);
       },
       6080000
@@ -201,6 +219,9 @@ export async function prepararCacheThreeJS(onProgreso = () => {}) {
       await cache.put(BIN_PART2_URL, new Response(bin2Buffer.slice(0), {
         headers: { 'Content-Type': 'application/octet-stream' }
       }));
+      await cache.put(BIN_PART3_URL, new Response(bin3Buffer.slice(0), {
+        headers: { 'Content-Type': 'application/octet-stream' }
+      }));
       await cache.put(ARBOLES_GLB_URL, new Response(arbolesBuffer.slice(0), {
         headers: { 'Content-Type': 'model/gltf-binary' }
       }));
@@ -213,6 +234,7 @@ export async function prepararCacheThreeJS(onProgreso = () => {}) {
     inyectarEnThreeCache(GLTF_URL, gltfText);
     inyectarEnThreeCache(BIN_PART1_URL, bin1Buffer);
     inyectarEnThreeCache(BIN_PART2_URL, bin2Buffer);
+    inyectarEnThreeCache(BIN_PART3_URL, bin3Buffer);
     inyectarEnThreeCache(ARBOLES_GLB_URL, arbolesBuffer);
 
     if (onProgreso) onProgreso(100, 'Descarga y caché completados');

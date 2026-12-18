@@ -77,8 +77,8 @@ for p in set(files_to_remove):
         os.remove(p)
         print(f"  ✓ Eliminado archivo original no comprimido: {os.path.basename(p)}")
 
-# 2. Particionar binario
-print(">> [2/5] Particionando binario Unimap.bin en 2 partes (<18MB)...")
+# 2. Particionar binario en 3 partes (<25MB por límite de Cloudflare Pages)
+print(">> [2/5] Particionando binario Unimap.bin en 3 partes (<25MB)...")
 if os.path.exists(bin_path):
     with open(bin_path, "rb") as f:
         bin_bytes = f.read()
@@ -87,44 +87,63 @@ if os.path.exists(bin_path):
     print(f"  Tamaño binario original: {total_bytes / (1024*1024):.2f} MB")
     
     bvs = gltf.get("bufferViews", [])
-    half = total_bytes // 2
-    split_idx = -1
+    third1 = total_bytes // 3
+    third2 = (total_bytes * 2) // 3
+    split1_idx = -1
+    split2_idx = -1
     for i, bv in enumerate(bvs):
         off = bv.get("byteOffset", 0)
-        if off >= half:
-            split_idx = i
+        if split1_idx == -1 and off >= third1:
+            split1_idx = i
+        if split2_idx == -1 and off >= third2:
+            split2_idx = i
             break
     
-    if split_idx == -1:
-        split_idx = len(bvs) // 2
+    if split1_idx == -1:
+        split1_idx = len(bvs) // 3
+    if split2_idx == -1:
+        split2_idx = (len(bvs) * 2) // 3
     
-    split_offset = bvs[split_idx].get("byteOffset", 0)
-    print(f"  Punto de corte: bufferView #{split_idx} en byte {split_offset}")
+    split1_offset = bvs[split1_idx].get("byteOffset", 0)
+    split2_offset = bvs[split2_idx].get("byteOffset", 0)
+    print(f"  Puntos de corte: bv #{split1_idx} ({split1_offset}) y bv #{split2_idx} ({split2_offset})")
     
-    part1_bytes = bin_bytes[:split_offset]
-    part2_bytes = bin_bytes[split_offset:]
+    part1_bytes = bin_bytes[:split1_offset]
+    part2_bytes = bin_bytes[split1_offset:split2_offset]
+    part3_bytes = bin_bytes[split2_offset:]
     len1 = len(part1_bytes)
     len2 = len(part2_bytes)
+    len3 = len(part3_bytes)
     
     part1_path = os.path.join(model_dir, "Unimap_part1.bin")
     part2_path = os.path.join(model_dir, "Unimap_part2.bin")
+    part3_path = os.path.join(model_dir, "Unimap_part3.bin")
     
     with open(part1_path, "wb") as f:
         f.write(part1_bytes)
     with open(part2_path, "wb") as f:
         f.write(part2_bytes)
+    with open(part3_path, "wb") as f:
+        f.write(part3_bytes)
     
     print(f"  ✓ {part1_path}: {len1 / (1024*1024):.2f} MB")
     print(f"  ✓ {part2_path}: {len2 / (1024*1024):.2f} MB")
+    print(f"  ✓ {part3_path}: {len3 / (1024*1024):.2f} MB")
     
-    for i in range(split_idx, len(bvs)):
+    for i in range(split1_idx, split2_idx):
         bv = bvs[i]
         bv["buffer"] = 1
-        bv["byteOffset"] = bv.get("byteOffset", 0) - split_offset
+        bv["byteOffset"] = bv.get("byteOffset", 0) - split1_offset
+
+    for i in range(split2_idx, len(bvs)):
+        bv = bvs[i]
+        bv["buffer"] = 2
+        bv["byteOffset"] = bv.get("byteOffset", 0) - split2_offset
     
     gltf["buffers"] = [
         {"byteLength": len1, "uri": "Unimap_part1.bin"},
-        {"byteLength": len2, "uri": "Unimap_part2.bin"}
+        {"byteLength": len2, "uri": "Unimap_part2.bin"},
+        {"byteLength": len3, "uri": "Unimap_part3.bin"}
     ]
     
     os.remove(bin_path)
@@ -133,6 +152,7 @@ else:
     print("  [AVISO] Unimap.bin no encontrado, comprobando partes existentes...")
     len1 = os.path.getsize(os.path.join(model_dir, "Unimap_part1.bin"))
     len2 = os.path.getsize(os.path.join(model_dir, "Unimap_part2.bin"))
+    len3 = os.path.getsize(os.path.join(model_dir, "Unimap_part3.bin"))
 
 with open(gltf_path, "w", encoding="utf-8") as f:
     json.dump(gltf, f, indent=2)
@@ -291,13 +311,13 @@ export default { EDIFICIOS_PRINCIPALES, LUGARES_RECORRIBLES, buscarLugaresRecorr
 """)
 print(f"  ✓ {cat_js_path} actualizado.")
 
-# 4. Actualizar Cache API y Service Worker a v25
-print(">> [4/5] Actualizando versión de caché a v26 en cacheCampus3D.js y sw.js...")
+# 4. Actualizar Cache API y Service Worker a v27
+print(">> [4/5] Actualizando versión de caché a v27 en cacheCampus3D.js y sw.js...")
 cache_js_path = os.path.join(base_dir, "src/services/cacheCampus3D.js")
 with open(cache_js_path, "r", encoding="utf-8") as f:
     cache_code = f.read()
 
-cache_code = re.sub(r"CACHE_NAME = 'unimap-3d-cache-v\d+'", "CACHE_NAME = 'unimap-3d-cache-v26'", cache_code)
+cache_code = re.sub(r"CACHE_NAME = 'unimap-3d-cache-v\d+'", "CACHE_NAME = 'unimap-3d-cache-v27'", cache_code)
 cache_code = re.sub(r"const PESO_PART1_APROX = \d+;", f"const PESO_PART1_APROX = {len1};", cache_code)
 cache_code = re.sub(r"const PESO_PART2_APROX = \d+;", f"const PESO_PART2_APROX = {len2};", cache_code)
 
@@ -308,13 +328,13 @@ sw_path = os.path.join(base_dir, "public/sw.js")
 with open(sw_path, "r", encoding="utf-8") as f:
     sw_code = f.read()
 
-sw_code = re.sub(r"unimap-offline-v\d+", "unimap-offline-v26", sw_code)
-sw_code = re.sub(r"CACHE_NAME = 'unimap-3d-cache-v\d+'", "CACHE_NAME = 'unimap-3d-cache-v26'", sw_code)
+sw_code = re.sub(r"unimap-offline-v\d+", "unimap-offline-v27", sw_code)
+sw_code = re.sub(r"CACHE_NAME = 'unimap-3d-cache-v\d+'", "CACHE_NAME = 'unimap-3d-cache-v27'", sw_code)
 
 with open(sw_path, "w", encoding="utf-8") as f:
     f.write(sw_code)
 
-print("  ✓ Caché actualizada a v26.")
+print("  ✓ Caché actualizada a v27.")
 print("======================================================================")
 print("  PROCESAMIENTO COMPLETADO EXITOSAMENTE                               ")
 print("======================================================================")

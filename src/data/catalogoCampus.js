@@ -1,5 +1,5 @@
 // Catálogo Oficial de Edificios y Lugares Recorribles del Campus ITFIP
-// Pre-calculado con los 123 Empties del modelo Unimap.blend para cero costo en runtime
+// Pre-calculado con los 128 Empties del modelo Unimap.blend para cero costo en runtime
 
 export const EDIFICIOS_PRINCIPALES = [
   {
@@ -120,7 +120,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -139.56,
     "y": 2.0,
     "z": -176.24,
-    "nearestNodeId": 1348
+    "nearestNodeId": 1347
   },
   {
     "id": "empty_c_p2_c_p2",
@@ -132,7 +132,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -151.93,
     "y": 7.25,
     "z": -153.32,
-    "nearestNodeId": 1087
+    "nearestNodeId": 1086
   },
   {
     "id": "empty_a_aux_a_p2",
@@ -144,7 +144,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -121.44,
     "y": 7.75,
     "z": -115.24,
-    "nearestNodeId": 1042
+    "nearestNodeId": 1041
   },
   {
     "id": "empty_a1_a3_a_p3",
@@ -168,7 +168,19 @@ export const LUGARES_RECORRIBLES = [
     "x": -19.8,
     "y": 0.7,
     "z": 56.84,
-    "nearestNodeId": 2267
+    "nearestNodeId": 2266
+  },
+  {
+    "id": "empty_aula_alterna_multiple_c_p2",
+    "meshName": "Empty-Aula Alterna Multiple-C p2",
+    "displayName": "Aula Alterna Multiple-C p2",
+    "categoria": "Aulas",
+    "bloque": "Bloque C",
+    "piso": "Piso 2",
+    "x": -125.85,
+    "y": 7.25,
+    "z": -151.56,
+    "nearestNodeId": 1074
   },
   {
     "id": "empty_ba\u00f1o_femenino_c_p2",
@@ -180,7 +192,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -147.93,
     "y": 7.25,
     "z": -155.45,
-    "nearestNodeId": 1086
+    "nearestNodeId": 1085
   },
   {
     "id": "empty_ba\u00f1o_maculino_c_p2",
@@ -192,7 +204,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -127.49,
     "y": 7.25,
     "z": -155.69,
-    "nearestNodeId": 1075
+    "nearestNodeId": 1074
   },
   {
     "id": "empty_ba\u00f1os_a_p1",
@@ -252,7 +264,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -127.07,
     "y": 7.25,
     "z": -147.74,
-    "nearestNodeId": 3028
+    "nearestNodeId": 3027
   },
   {
     "id": "empty_ba\u00f1os_d_p1",
@@ -276,7 +288,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -124.67,
     "y": 2.25,
     "z": -153.75,
-    "nearestNodeId": 1239
+    "nearestNodeId": 1238
   },
   {
     "id": "empty_bienestar_univesitario_a_p2",
@@ -297,10 +309,10 @@ export const LUGARES_RECORRIBLES = [
     "categoria": "General",
     "bloque": "Bloque A",
     "piso": "Piso 1",
-    "x": -58.16,
+    "x": -66.91,
     "y": 1.2,
-    "z": -9.88,
-    "nearestNodeId": 1892
+    "z": -31.91,
+    "nearestNodeId": 1935
   },
   {
     "id": "empty_bloque_d",
@@ -324,43 +336,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -19.83,
     "y": 0.7,
     "z": 34.75,
-    "nearestNodeId": 1748
-  },
-  {
-    "id": "empty_c201_c_p2",
-    "meshName": "Empty-C201-C p2",
-    "displayName": "C201-C p2",
-    "categoria": "General",
-    "bloque": "Bloque C",
-    "piso": "Piso 2",
-    "x": -132.61,
-    "y": 7.25,
-    "z": -149.71,
-    "nearestNodeId": 3028
-  },
-  {
-    "id": "empty_c202_c_p2",
-    "meshName": "Empty-C202-C p2",
-    "displayName": "C202-C p2",
-    "categoria": "General",
-    "bloque": "Bloque C",
-    "piso": "Piso 2",
-    "x": -132.25,
-    "y": 7.25,
-    "z": -153.88,
-    "nearestNodeId": 1077
-  },
-  {
-    "id": "empty_c203_c_p2",
-    "meshName": "Empty-C203-C p2",
-    "displayName": "C203-C p2",
-    "categoria": "General",
-    "bloque": "Bloque C",
-    "piso": "Piso 2",
-    "x": -140.63,
-    "y": 7.25,
-    "z": -150.37,
-    "nearestNodeId": 1081
+    "nearestNodeId": 1747
   },
   {
     "id": "empty_c204_c_p2",
@@ -372,7 +348,19 @@ export const LUGARES_RECORRIBLES = [
     "x": -140.28,
     "y": 7.25,
     "z": -154.88,
-    "nearestNodeId": 1082
+    "nearestNodeId": 1081
+  },
+  {
+    "id": "empty_coordinacion_laboratorio_de_suelos,_concretos_agregados_y_pavimentos_c_p1",
+    "meshName": "Empty-COORDINACION Laboratorio de suelos, concretos agregados y pavimentos-C p1",
+    "displayName": "COORDINACION Laboratorio de suelos, concretos agregados y pavimentos-C p1",
+    "categoria": "Administraci\u00f3n",
+    "bloque": "Bloque C",
+    "piso": "Piso 1",
+    "x": -142.07,
+    "y": 2.26,
+    "z": -182.01,
+    "nearestNodeId": 1350
   },
   {
     "id": "empty_cafeteria_nueva",
@@ -384,7 +372,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -31.1,
     "y": 2.5,
     "z": -73.03,
-    "nearestNodeId": 2932
+    "nearestNodeId": 2931
   },
   {
     "id": "empty_cafeteria_nueva_c_p1",
@@ -396,7 +384,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -144.18,
     "y": 2.25,
     "z": -146.89,
-    "nearestNodeId": 1100
+    "nearestNodeId": 1099
   },
   {
     "id": "empty_capilla_a_p1",
@@ -432,7 +420,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -122.21,
     "y": 12.5,
     "z": -110.26,
-    "nearestNodeId": 1370
+    "nearestNodeId": 1369
   },
   {
     "id": "empty_coliseo",
@@ -468,7 +456,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -123.39,
     "y": 12.5,
     "z": -110.23,
-    "nearestNodeId": 1371
+    "nearestNodeId": 1370
   },
   {
     "id": "empty_decanatura_e_p2",
@@ -480,19 +468,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -37.96,
     "y": 6.2,
     "z": 48.81,
-    "nearestNodeId": 2222
-  },
-  {
-    "id": "empty_enfermeria_c_p2",
-    "meshName": "Empty-Enfermeria-C p2",
-    "displayName": "Enfermeria-C p2",
-    "categoria": "Salud",
-    "bloque": "Bloque C",
-    "piso": "Piso 2",
-    "x": -122.41,
-    "y": 7.25,
-    "z": -143.87,
-    "nearestNodeId": 1368
+    "nearestNodeId": 2221
   },
   {
     "id": "empty_eradicar_e_p1",
@@ -504,7 +480,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -36.79,
     "y": 2.7,
     "z": 28.94,
-    "nearestNodeId": 1998
+    "nearestNodeId": 1997
   },
   {
     "id": "empty_fotocopiadora_a_p1",
@@ -540,7 +516,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -136.47,
     "y": 2.25,
     "z": -156.26,
-    "nearestNodeId": 1252
+    "nearestNodeId": 1251
   },
   {
     "id": "empty_lab_c2_c_p1",
@@ -552,7 +528,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -142.42,
     "y": 2.26,
     "z": -157.21,
-    "nearestNodeId": 1154
+    "nearestNodeId": 1153
   },
   {
     "id": "empty_lab_c3_c_p1",
@@ -564,7 +540,31 @@ export const LUGARES_RECORRIBLES = [
     "x": -149.4,
     "y": 2.26,
     "z": -157.72,
-    "nearestNodeId": 1156
+    "nearestNodeId": 1155
+  },
+  {
+    "id": "empty_laboratorio_bilinguismo_a111_p1",
+    "meshName": "Empty-Laboratorio Bilinguismo-A111 p1",
+    "displayName": "Laboratorio Bilinguismo-A111 p1",
+    "categoria": "Laboratorios",
+    "bloque": "General",
+    "piso": "Piso 1",
+    "x": -55.66,
+    "y": 2.76,
+    "z": -105.17,
+    "nearestNodeId": 2789
+  },
+  {
+    "id": "empty_laboratorio_bilinguismo_a112_p1",
+    "meshName": "Empty-Laboratorio Bilinguismo-A112 p1",
+    "displayName": "Laboratorio Bilinguismo-A112 p1",
+    "categoria": "Laboratorios",
+    "bloque": "General",
+    "piso": "Piso 1",
+    "x": -47.88,
+    "y": 2.76,
+    "z": -104.55,
+    "nearestNodeId": 2785
   },
   {
     "id": "empty_laboratorio_de_fisica_a317_p3",
@@ -588,7 +588,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -131.3,
     "y": 7.75,
     "z": -92.39,
-    "nearestNodeId": 1029
+    "nearestNodeId": 1028
   },
   {
     "id": "empty_laboratorio_de_sistemas_a6_p2",
@@ -600,7 +600,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -131.2,
     "y": 7.75,
     "z": -93.49,
-    "nearestNodeId": 1030
+    "nearestNodeId": 1029
   },
   {
     "id": "empty_laboratorio_de_sistemas_a7_p2",
@@ -612,7 +612,19 @@ export const LUGARES_RECORRIBLES = [
     "x": -131.8,
     "y": 7.5,
     "z": -101.33,
-    "nearestNodeId": 3029
+    "nearestNodeId": 3028
+  },
+  {
+    "id": "empty_laboratorio_de_suelos,_concretos_agregados_y_pavimentos_c_p1",
+    "meshName": "Empty-Laboratorio de suelos, concretos agregados y pavimentos-C p1",
+    "displayName": "Laboratorio de suelos, concretos agregados y pavimentos-C p1",
+    "categoria": "Laboratorios",
+    "bloque": "Bloque C",
+    "piso": "Piso 1",
+    "x": -138.79,
+    "y": 2.26,
+    "z": -180.64,
+    "nearestNodeId": 1349
   },
   {
     "id": "empty_laboratorio_electrinico_industrial_a307_p3",
@@ -663,6 +675,18 @@ export const LUGARES_RECORRIBLES = [
     "nearestNodeId": 962
   },
   {
+    "id": "empty_oficina_de_medios_audiovisuales_a_p1",
+    "meshName": "Empty-Oficina de medios Audiovisuales-A p1",
+    "displayName": "Oficina de medios Audiovisuales-A p1",
+    "categoria": "General",
+    "bloque": "Bloque A",
+    "piso": "Piso 1",
+    "x": -128.33,
+    "y": 2.75,
+    "z": -89.07,
+    "nearestNodeId": 1021
+  },
+  {
     "id": "empty_papiit_c_p2",
     "meshName": "Empty-PAPIIT-C p2",
     "displayName": "PAPIIT-C p2",
@@ -672,7 +696,19 @@ export const LUGARES_RECORRIBLES = [
     "x": -123.13,
     "y": 7.25,
     "z": -146.52,
-    "nearestNodeId": 1064
+    "nearestNodeId": 1063
+  },
+  {
+    "id": "empty_planta_de_produccion_agrobiologicos_c_p1",
+    "meshName": "Empty-Planta de Produccion Agrobiologicos-C p1",
+    "displayName": "Planta de Produccion Agrobiologicos-C p1",
+    "categoria": "General",
+    "bloque": "Bloque C",
+    "piso": "Piso 1",
+    "x": -96.91,
+    "y": 2.26,
+    "z": -206.49,
+    "nearestNodeId": 436
   },
   {
     "id": "empty_registro_y_control_a_p1",
@@ -708,7 +744,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -127.2,
     "y": 12.5,
     "z": -110.54,
-    "nearestNodeId": 1372
+    "nearestNodeId": 1371
   },
   {
     "id": "empty_sala_de_directores_b_p1",
@@ -732,72 +768,84 @@ export const LUGARES_RECORRIBLES = [
     "x": -127.49,
     "y": 12.5,
     "z": -108.55,
-    "nearestNodeId": 1372
+    "nearestNodeId": 1371
   },
   {
-    "id": "empty_salon_de_conferencia_c_p2",
-    "meshName": "Empty-Salon de conferencia-C p2",
-    "displayName": "Salon de conferencia-C p2",
-    "categoria": "Aulas",
-    "bloque": "Bloque C",
+    "id": "empty_salo_c205_p2",
+    "meshName": "Empty-Salo-C205 p2",
+    "displayName": "Salo-C205 p2",
+    "categoria": "General",
+    "bloque": "General",
     "piso": "Piso 2",
-    "x": -125.85,
+    "x": -132.25,
     "y": 7.25,
-    "z": -151.56,
-    "nearestNodeId": 1075
+    "z": -153.88,
+    "nearestNodeId": 1076
   },
   {
-    "id": "empty_salon_de_profesores_a_p2",
-    "meshName": "Empty-Salon de profesores-A p2",
-    "displayName": "Salon de profesores-A p2",
+    "id": "empty_salo_c208_p2",
+    "meshName": "Empty-Salo-C208 p2",
+    "displayName": "Salo-C208 p2",
+    "categoria": "General",
+    "bloque": "General",
+    "piso": "Piso 2",
+    "x": -140.63,
+    "y": 7.25,
+    "z": -150.37,
+    "nearestNodeId": 1080
+  },
+  {
+    "id": "empty_salo_c209_p2",
+    "meshName": "Empty-Salo-C209 p2",
+    "displayName": "Salo-C209 p2",
+    "categoria": "General",
+    "bloque": "General",
+    "piso": "Piso 2",
+    "x": -132.61,
+    "y": 7.25,
+    "z": -149.71,
+    "nearestNodeId": 3027
+  },
+  {
+    "id": "empty_salon_de_docentes_1_a_p2",
+    "meshName": "Empty-Salon de Docentes 1-A p2",
+    "displayName": "Salon de Docentes 1-A p2",
     "categoria": "Aulas",
     "bloque": "Bloque A",
     "piso": "Piso 2",
     "x": -126.42,
     "y": 7.75,
     "z": -112.91,
-    "nearestNodeId": 1041
+    "nearestNodeId": 1040
   },
   {
-    "id": "empty_salon_a101_p1",
-    "meshName": "Empty-Salon-A101 p1",
-    "displayName": "Salon-A101 p1",
+    "id": "empty_salon_de_docentes_2_a_p2",
+    "meshName": "Empty-Salon de Docentes 2-A p2",
+    "displayName": "Salon de Docentes 2-A p2",
     "categoria": "Aulas",
     "bloque": "Bloque A",
-    "piso": "Piso 1",
-    "x": -47.88,
-    "y": 2.76,
-    "z": -104.55,
-    "nearestNodeId": 2786
+    "piso": "Piso 2",
+    "x": -124.55,
+    "y": 7.75,
+    "z": -113.9,
+    "nearestNodeId": 1040
   },
   {
-    "id": "empty_salon_a102_p1",
-    "meshName": "Empty-Salon-A102 p1",
-    "displayName": "Salon-A102 p1",
+    "id": "empty_salon_de_hidraulica_c_p1",
+    "meshName": "Empty-Salon de Hidraulica-C p1",
+    "displayName": "Salon de Hidraulica-C p1",
     "categoria": "Aulas",
-    "bloque": "Bloque A",
+    "bloque": "Bloque C",
     "piso": "Piso 1",
-    "x": -55.66,
-    "y": 2.76,
-    "z": -105.17,
-    "nearestNodeId": 2790
+    "x": -112.63,
+    "y": 2.26,
+    "z": -206.74,
+    "nearestNodeId": 428
   },
   {
-    "id": "empty_salon_a103_p1",
-    "meshName": "Empty-Salon-A103 p1",
-    "displayName": "Salon-A103 p1",
-    "categoria": "Aulas",
-    "bloque": "Bloque A",
-    "piso": "Piso 1",
-    "x": -63.51,
-    "y": 2.75,
-    "z": -105.5,
-    "nearestNodeId": 677
-  },
-  {
-    "id": "empty_salon_a104_p1",
-    "meshName": "Empty-Salon-A104 p1",
-    "displayName": "Salon-A104 p1",
+    "id": "empty_salon_a109_p1",
+    "meshName": "Empty-Salon-A109 p1",
+    "displayName": "Salon-A109 p1",
     "categoria": "Aulas",
     "bloque": "Bloque A",
     "piso": "Piso 1",
@@ -805,6 +853,18 @@ export const LUGARES_RECORRIBLES = [
     "y": 2.75,
     "z": -106.19,
     "nearestNodeId": 673
+  },
+  {
+    "id": "empty_salon_a110_p1",
+    "meshName": "Empty-Salon-A110 p1",
+    "displayName": "Salon-A110 p1",
+    "categoria": "Aulas",
+    "bloque": "Bloque A",
+    "piso": "Piso 1",
+    "x": -63.51,
+    "y": 2.75,
+    "z": -105.5,
+    "nearestNodeId": 677
   },
   {
     "id": "empty_salon_a213_p2",
@@ -1020,7 +1080,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -125.93,
     "y": 6.75,
     "z": -116.71,
-    "nearestNodeId": 1043
+    "nearestNodeId": 1042
   },
   {
     "id": "empty_salon_b201_p2",
@@ -1032,7 +1092,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -126.09,
     "y": 6.75,
     "z": -121.14,
-    "nearestNodeId": 1045
+    "nearestNodeId": 1044
   },
   {
     "id": "empty_salon_b202_p2",
@@ -1044,7 +1104,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -125.79,
     "y": 6.75,
     "z": -124.75,
-    "nearestNodeId": 1047
+    "nearestNodeId": 1046
   },
   {
     "id": "empty_salon_b203_p2",
@@ -1056,7 +1116,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -125.47,
     "y": 6.75,
     "z": -128.26,
-    "nearestNodeId": 1048
+    "nearestNodeId": 1047
   },
   {
     "id": "empty_salon_b204_p2",
@@ -1068,7 +1128,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -125.27,
     "y": 6.75,
     "z": -131.92,
-    "nearestNodeId": 1050
+    "nearestNodeId": 1049
   },
   {
     "id": "empty_salon_b205_p2",
@@ -1080,7 +1140,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -125.32,
     "y": 6.75,
     "z": -138.46,
-    "nearestNodeId": 1184
+    "nearestNodeId": 1183
   },
   {
     "id": "empty_salon_c301_p3",
@@ -1089,10 +1149,10 @@ export const LUGARES_RECORRIBLES = [
     "categoria": "Aulas",
     "bloque": "Bloque C",
     "piso": "Piso 3",
-    "x": -148.63,
+    "x": -148.22,
     "y": 12.25,
-    "z": -151.17,
-    "nearestNodeId": 1162
+    "z": -155.58,
+    "nearestNodeId": 1161
   },
   {
     "id": "empty_salon_c302_p3",
@@ -1101,9 +1161,9 @@ export const LUGARES_RECORRIBLES = [
     "categoria": "Aulas",
     "bloque": "Bloque C",
     "piso": "Piso 3",
-    "x": -148.22,
+    "x": -147.0,
     "y": 12.25,
-    "z": -155.58,
+    "z": -155.45,
     "nearestNodeId": 1162
   },
   {
@@ -1113,34 +1173,10 @@ export const LUGARES_RECORRIBLES = [
     "categoria": "Aulas",
     "bloque": "Bloque C",
     "piso": "Piso 3",
-    "x": -131.69,
+    "x": -138.85,
     "y": 12.25,
-    "z": -149.76,
-    "nearestNodeId": 1171
-  },
-  {
-    "id": "empty_salon_c303_p3_001",
-    "meshName": "Empty-Salon-C303 p3.001",
-    "displayName": "Salon-C303 p3.001",
-    "categoria": "Aulas",
-    "bloque": "Bloque C",
-    "piso": "Piso 3",
-    "x": -140.16,
-    "y": 12.25,
-    "z": -150.38,
-    "nearestNodeId": 1167
-  },
-  {
-    "id": "empty_salon_c304_p3",
-    "meshName": "Empty-Salon-C304 p3",
-    "displayName": "Salon-C304 p3",
-    "categoria": "Aulas",
-    "bloque": "Bloque C",
-    "piso": "Piso 3",
-    "x": -147.0,
-    "y": 12.25,
-    "z": -155.45,
-    "nearestNodeId": 1163
+    "z": -154.8,
+    "nearestNodeId": 1166
   },
   {
     "id": "empty_salon_c305_p3",
@@ -1149,10 +1185,10 @@ export const LUGARES_RECORRIBLES = [
     "categoria": "Aulas",
     "bloque": "Bloque C",
     "piso": "Piso 3",
-    "x": -123.21,
+    "x": -129.01,
     "y": 12.25,
-    "z": -149.12,
-    "nearestNodeId": 1175
+    "z": -154.08,
+    "nearestNodeId": 3065
   },
   {
     "id": "empty_salon_c306_p3",
@@ -1161,10 +1197,10 @@ export const LUGARES_RECORRIBLES = [
     "categoria": "Aulas",
     "bloque": "Bloque C",
     "piso": "Piso 3",
-    "x": -138.85,
+    "x": -121.14,
     "y": 12.25,
-    "z": -154.8,
-    "nearestNodeId": 1167
+    "z": -153.5,
+    "nearestNodeId": 1175
   },
   {
     "id": "empty_salon_c308_p3",
@@ -1173,10 +1209,10 @@ export const LUGARES_RECORRIBLES = [
     "categoria": "Aulas",
     "bloque": "Bloque C",
     "piso": "Piso 3",
-    "x": -128.88,
+    "x": -114.73,
     "y": 12.25,
-    "z": -154.07,
-    "nearestNodeId": 1172
+    "z": -148.52,
+    "nearestNodeId": 1178
   },
   {
     "id": "empty_salon_c309_p3",
@@ -1185,10 +1221,10 @@ export const LUGARES_RECORRIBLES = [
     "categoria": "Aulas",
     "bloque": "Bloque C",
     "piso": "Piso 3",
-    "x": -114.73,
+    "x": -123.21,
     "y": 12.25,
-    "z": -148.52,
-    "nearestNodeId": 1179
+    "z": -149.12,
+    "nearestNodeId": 1174
   },
   {
     "id": "empty_salon_c310_p3",
@@ -1197,10 +1233,34 @@ export const LUGARES_RECORRIBLES = [
     "categoria": "Aulas",
     "bloque": "Bloque C",
     "piso": "Piso 3",
-    "x": -120.9,
+    "x": -131.69,
     "y": 12.25,
-    "z": -153.49,
-    "nearestNodeId": 1176
+    "z": -149.76,
+    "nearestNodeId": 1170
+  },
+  {
+    "id": "empty_salon_c311_p3",
+    "meshName": "Empty-Salon-C311 p3",
+    "displayName": "Salon-C311 p3",
+    "categoria": "Aulas",
+    "bloque": "Bloque C",
+    "piso": "Piso 3",
+    "x": -140.16,
+    "y": 12.25,
+    "z": -150.38,
+    "nearestNodeId": 1166
+  },
+  {
+    "id": "empty_salon_c312_p3",
+    "meshName": "Empty-Salon-C312 p3",
+    "displayName": "Salon-C312 p3",
+    "categoria": "Aulas",
+    "bloque": "Bloque C",
+    "piso": "Piso 3",
+    "x": -148.63,
+    "y": 12.25,
+    "z": -151.17,
+    "nearestNodeId": 1161
   },
   {
     "id": "empty_salon_d101_p1",
@@ -1260,7 +1320,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -17.59,
     "y": 1.56,
     "z": -43.11,
-    "nearestNodeId": 208
+    "nearestNodeId": 3030
   },
   {
     "id": "empty_salon_d106_p1",
@@ -1344,7 +1404,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -19.68,
     "y": 4.56,
     "z": -19.2,
-    "nearestNodeId": 220
+    "nearestNodeId": 3050
   },
   {
     "id": "empty_salon_d202_p2",
@@ -1356,7 +1416,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -19.13,
     "y": 4.56,
     "z": -25.27,
-    "nearestNodeId": 215
+    "nearestNodeId": 3048
   },
   {
     "id": "empty_salon_d203_p2",
@@ -1368,7 +1428,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -18.64,
     "y": 4.56,
     "z": -31.16,
-    "nearestNodeId": 212
+    "nearestNodeId": 3045
   },
   {
     "id": "empty_salon_d204_p2",
@@ -1380,7 +1440,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -18.12,
     "y": 4.56,
     "z": -37.09,
-    "nearestNodeId": 209
+    "nearestNodeId": 3039
   },
   {
     "id": "empty_salon_d205_p2",
@@ -1392,7 +1452,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -17.57,
     "y": 4.56,
     "z": -43.06,
-    "nearestNodeId": 208
+    "nearestNodeId": 3042
   },
   {
     "id": "empty_salon_d206_p2",
@@ -1404,7 +1464,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -23.9,
     "y": 4.56,
     "z": -44.19,
-    "nearestNodeId": 205
+    "nearestNodeId": 3044
   },
   {
     "id": "empty_salon_e1_p3",
@@ -1416,7 +1476,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -30.22,
     "y": 10.05,
     "z": 43.38,
-    "nearestNodeId": 2131
+    "nearestNodeId": 2130
   },
   {
     "id": "empty_salon_e2_p3",
@@ -1428,7 +1488,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -31.71,
     "y": 10.05,
     "z": 48.96,
-    "nearestNodeId": 2132
+    "nearestNodeId": 2131
   },
   {
     "id": "empty_salon_e3p3",
@@ -1440,7 +1500,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -27.01,
     "y": 10.05,
     "z": 47.21,
-    "nearestNodeId": 2133
+    "nearestNodeId": 2132
   },
   {
     "id": "empty_salon_e4_p3",
@@ -1452,7 +1512,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -28.49,
     "y": 10.05,
     "z": 52.79,
-    "nearestNodeId": 2135
+    "nearestNodeId": 2134
   },
   {
     "id": "empty_salon_e5_p3",
@@ -1464,7 +1524,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -23.8,
     "y": 10.05,
     "z": 51.04,
-    "nearestNodeId": 2136
+    "nearestNodeId": 2135
   },
   {
     "id": "empty_salon_e6_p3",
@@ -1476,7 +1536,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -25.28,
     "y": 10.05,
     "z": 56.62,
-    "nearestNodeId": 2137
+    "nearestNodeId": 2136
   },
   {
     "id": "empty_salon_e7_p3",
@@ -1488,7 +1548,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -20.58,
     "y": 10.05,
     "z": 54.87,
-    "nearestNodeId": 2138
+    "nearestNodeId": 2137
   },
   {
     "id": "empty_salon_e8_p3",
@@ -1500,7 +1560,19 @@ export const LUGARES_RECORRIBLES = [
     "x": -22.06,
     "y": 10.05,
     "z": 60.45,
-    "nearestNodeId": 2140
+    "nearestNodeId": 2139
+  },
+  {
+    "id": "empty_servicios_de_salud_c_p2",
+    "meshName": "Empty-Servicios de Salud-C p2",
+    "displayName": "Servicios de Salud-C p2",
+    "categoria": "General",
+    "bloque": "Bloque C",
+    "piso": "Piso 2",
+    "x": -122.41,
+    "y": 7.25,
+    "z": -143.87,
+    "nearestNodeId": 1367
   },
   {
     "id": "empty_tesoreria_e_p2",
@@ -1512,7 +1584,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -43.34,
     "y": 6.2,
     "z": 44.77,
-    "nearestNodeId": 2167
+    "nearestNodeId": 2166
   },
   {
     "id": "empty_vice_rectori_academica_e_p3",
@@ -1524,19 +1596,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -29.86,
     "y": 9.72,
     "z": 30.85,
-    "nearestNodeId": 2116
-  },
-  {
-    "id": "empty_vive_digital_a_p1",
-    "meshName": "Empty-Vive Digital-A p1",
-    "displayName": "Vive Digital-A p1",
-    "categoria": "General",
-    "bloque": "Bloque A",
-    "piso": "Piso 1",
-    "x": -128.33,
-    "y": 2.75,
-    "z": -89.07,
-    "nearestNodeId": 1021
+    "nearestNodeId": 2115
   },
   {
     "id": "empty_consultoria_social_a_p2",
@@ -1572,7 +1632,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -167.05,
     "y": 2.0,
     "z": -137.33,
-    "nearestNodeId": 1144
+    "nearestNodeId": 1143
   },
   {
     "id": "empty_002",
@@ -1584,7 +1644,7 @@ export const LUGARES_RECORRIBLES = [
     "x": -96.01,
     "y": 2.0,
     "z": -156.35,
-    "nearestNodeId": 1212
+    "nearestNodeId": 1211
   }
 ];
 
