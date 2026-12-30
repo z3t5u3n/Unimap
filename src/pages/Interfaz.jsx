@@ -37,6 +37,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import { fetchConCacheSesion } from '../services/cacheApiFront';
 
 export default function Interfaz() {
   const navigate = useNavigate();
@@ -500,9 +501,8 @@ export default function Interfaz() {
       }
     }
 
-    // Consultar conteo de notificaciones activas
-    fetch(`${API_BASE_URL}/notificaciones/activas`)
-      .then((res) => res.json())
+    // Consultar conteo de notificaciones activas (caché de sesión 5 min)
+    fetchConCacheSesion('unimap_notificaciones_activas', `${API_BASE_URL}/notificaciones/activas`, 5 * 60 * 1000)
       .then((data) => {
         if (data && typeof data.total === 'number') {
           setTotalNotificaciones(data.total);

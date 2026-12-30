@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
+import { fetchConCacheSesion } from '../services/cacheApiFront';
 import ManualUsuario from './ManualUsuario';
 import { CAMELIA_POSES } from '../data/imagenesCamelia';
 import {
@@ -195,13 +196,12 @@ export default function PanelDatos({
       .then((res) => setStats(res.data))
       .catch((err) => console.log('Aviso stats:', err.message));
 
-    // Cargar catálogo de datos académicos (carreras y semestres)
-    axios
-      .get(`${API_BASE_URL}/datos-academicos`)
-      .then((res) => {
-        if (res.data) {
-          setCarreras(res.data.carreras || []);
-          setSemestres(res.data.semestres || []);
+    // Cargar catálogo de datos académicos (carreras y semestres, caché de sesión 30 min)
+    fetchConCacheSesion('unimap_cat_academicos', `${API_BASE_URL}/datos-academicos`, 30 * 60 * 1000)
+      .then((data) => {
+        if (data) {
+          setCarreras(data.carreras || []);
+          setSemestres(data.semestres || []);
         }
       })
       .catch((err) => console.log('Aviso carreras:', err.message));

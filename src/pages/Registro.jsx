@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
+import { fetchConCacheSesion } from '../services/cacheApiFront';
 import Header from '../components/Header';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
@@ -20,12 +21,11 @@ export default function Registro() {
   const [validationErrors, setValidationErrors] = useState({});
   const [exito, setExito] = useState(false);
 
-  // Cargar catálogo de tipos de documento desde Laravel
+  // Cargar catálogo de tipos de documento desde Laravel (con caché de sesión 30 min)
   useEffect(() => {
-    axios
-      .get(`${API_BASE_URL}/documento`)
-      .then((res) => {
-        const docs = Array.isArray(res.data) ? res.data : [];
+    fetchConCacheSesion('unimap_cat_documentos', `${API_BASE_URL}/documento`, 30 * 60 * 1000)
+      .then((data) => {
+        const docs = Array.isArray(data) ? data : [];
         setDocumentos(docs);
       })
       .catch((err) => {
